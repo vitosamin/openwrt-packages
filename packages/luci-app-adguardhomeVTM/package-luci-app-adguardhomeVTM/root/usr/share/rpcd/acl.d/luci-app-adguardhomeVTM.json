@@ -1,0 +1,15 @@
+{
+	"luci-app-adguardhomeVTM": {
+		"description": "AdGuardHome VTM",
+		"read": {
+			"ubus": {
+				"adguardhome_vtm": [ "status", "stats", "filters", "querylog", "clients", "rewrites", "get_config" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"adguardhome_vtm": [ "save_config", "set_protection", "set_filtering", "set_url", "add_rule", "del_rule", "add_rewrite", "del_rewrite", "clear_querylog", "restart" ]
+			}
+		}
+	}
+}
