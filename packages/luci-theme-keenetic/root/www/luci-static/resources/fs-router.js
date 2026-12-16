@@ -1,0 +1,90 @@
+'use strict';'require baseclass';'require ui';'require rpc';'require fs-menutree as tree';'require fs-chrome as chrome';'require fs-sheets as sheets';'require fs-fit as fit';const _viewIntervals=(window.__fsViewIntervals||(window.__fsViewIntervals=new Map()));const _si=window.setInterval,_ci=window.clearInterval;window.setInterval=function(fn,ms,...rest){const id=_si.apply(window,arguments);_viewIntervals.set(id,{fn,ms,rest,live:id});return id;};window.clearInterval=function(id){const spec=_viewIntervals.get(id);_viewIntervals.delete(id);if(spec)return(spec.live==null)?undefined:_ci.call(window,spec.live);return _ci.apply(window,arguments);};let _pollWasActive=false;document.addEventListener('visibilitychange',()=>{try{if(document.hidden){_pollWasActive=!!(L.Poll&&L.Poll.active());if(_pollWasActive)L.Poll.stop();for(const spec of _viewIntervals.values()){if(spec.live==null)continue;_ci.call(window,spec.live);spec.live=null;}}
+else{for(const spec of _viewIntervals.values()){if(spec.live!=null)continue;spec.live=_si.call(window,spec.fn,spec.ms,...spec.rest);}
+if(_pollWasActive&&!_expired)L.Poll.start();}}catch(e){console.error('footstrap: the hidden-tab pause/resume threw',e);}});function clearViewIntervals(){for(const id of[..._viewIntervals.keys()])window.clearInterval(id);}
+function hidePollIndicatorIfEmpty(){if(!(L.Poll&&L.Poll.queue&&L.Poll.queue.length===0))return;ui.hideIndicator('poll-status');}
+function flushUciCache(){const uci=window.L.uci;if(!uci||typeof uci.unload!=='function')return null;if(!uci.state||typeof uci.state.values!=='object'||typeof uci.loaded!=='object'){if(!_uciCacheWarned){_uciCacheWarned=true;console.error('footstrap: LuCI.uci keeps its cache somewhere this router does not know, so '
++'it is left alone. An app that reads uci.load()\'s return value as an existence check '
++'will report a missing config on the second SPA visit. fs-router.js needs updating for '
++'this luci-base.');}
+return null;}
+const names=Object.keys(uci.state.values).concat(Object.keys(uci.loaded));if(!names.length)return null;uci.unload(names);if(!window.L.network)return null;const refill=['network','wireless','luci'].filter((p)=>names.indexOf(p)!==-1);if(!refill.length)return null;return uci.load(refill).catch((e)=>{console.error('footstrap: reloading uci '+refill.join(', ')+' after a navigation failed',e);});}
+let _uciCacheWarned=false;let _expired=false;function markExpired(){if(_expired)return;_expired=true;console.warn('footstrap: the LuCI session is gone — every navigation from here is a full load.');}
+function markAlive(){if(!_expired)return;_expired=false;console.warn('footstrap: the LuCI session answers again — client navigation is back on.');}
+function watchSession(){const req=window.L.Request;if(req&&typeof req.addInterceptor==='function')
+req.addInterceptor((res)=>{try{if(res&&res.status===403&&res.headers&&res.headers.get('X-LuCI-Login-Required')==='yes')
+markExpired();}
+catch(e){}});if(rpc&&typeof rpc.addInterceptor==='function')
+rpc.addInterceptor((msg,r)=>{try{if(!r||r.object!=='session'||r.method!=='access')return;if(!msg||msg.jsonrpc!=='2.0')return;if(msg.error&&msg.error.code&&msg.error.message){markExpired();return;}
+if(Array.isArray(msg.result)&&msg.result[1]&&msg.result[1].access===true)
+markAlive();}
+catch(e){}});}
+function discard(el){const bin=document.createElement('div');bin.appendChild(el);window.L.dom.content(bin,null);}
+function strayBodyNode(el){if(!el||el.nodeType!==1)return false;switch(el.nodeName){case'SCRIPT':case'STYLE':case'LINK':case'TEMPLATE':case'NOSCRIPT':case'META':return false;}
+if(el.dataset&&el.dataset.fsChrome!==undefined)return false;if(el.id&&el.id.indexOf('fs-')===0)return false;for(const c of el.classList)if(c.indexOf('fs-')===0)return false;if(el.id==='modal_overlay')return false;if(el.classList.contains('cbi-tooltip'))return false;if(el.nodeName==='A'&&el.hasAttribute('download')&&el.style.display==='none')return false;return true;}
+function bodyLittered(){const adds=window.__fsBodyAdds;if(!adds||!adds.length)return false;let littered=false;for(let i=adds.length-1;i>=0;i--){if(!document.body||adds[i].parentNode!==document.body){adds.splice(i,1);continue;}
+if(strayBodyNode(adds[i]))littered=true;}
+return littered;}
+let _menuFlushed=false;function watchMenuFlush(){const menu=ui.menu;if(!menu||typeof menu.flushCache!=='function')return;const flush=menu.flushCache;menu.flushCache=function(){_menuFlushed=true;return flush.apply(this,arguments);};}
+let _curPath=window.location.pathname;let _curSearch=window.location.search;let _navGen=0;let _shown=null;const _scrollMem=new Map();const _scrollSess=Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);let _histN=0;let _curId=null;const SCROLL_MEM_MAX=50;let _pendingRestore=null;function newEntryId(){return _scrollSess+':'+(++_histN);}
+function adoptEntry(){const st=history.state;if(st&&st.fsid){_curId=st.fsid;return;}
+_curId=newEntryId();try{history.replaceState(Object.assign({},st,{fsid:_curId}),'',window.location.href);}catch(e){}}
+function saveScroll(){if(!_curId)return;const sc=document.getElementById('maincontent');_scrollMem.delete(_curId);_scrollMem.set(_curId,{win:Math.round(window.scrollY)||0,main:sc?sc.scrollTop:0});while(_scrollMem.size>SCROLL_MEM_MAX)
+_scrollMem.delete(_scrollMem.keys().next().value);}
+function restoreScroll(pos,gen){const until=Date.now()+5000;let cancelled=false,wroteWin=-1,wroteMain=-1;const stop=()=>{cancelled=true;off();};const onScroll=(ev)=>{const t=ev.target;const isWin=(t===document||t===document.documentElement||t===document.body);if(isWin){if(!pos.win)return;if(Math.round(window.scrollY)===wroteWin)return;const de=document.documentElement;const ceiling=Math.max(0,de.scrollHeight-de.clientHeight);if(ceiling<pos.win&&Math.round(window.scrollY)===ceiling)return;}
+else{if(!pos.main)return;if(t!==document.getElementById('maincontent'))return;if(t.scrollTop===wroteMain)return;const ceiling=Math.max(0,t.scrollHeight-t.clientHeight);if(ceiling<pos.main&&t.scrollTop===ceiling)return;}
+stop();};const SCROLL_KEYS=new Set(['PageUp','PageDown','Home','End','ArrowUp','ArrowDown',' ']);const onKey=(ev)=>{if(SCROLL_KEYS.has(ev.key))stop();};const opts={passive:true,capture:true};function off(){window.removeEventListener('wheel',stop,opts);window.removeEventListener('touchstart',stop,opts);window.removeEventListener('keydown',onKey,opts);window.removeEventListener('scroll',onScroll,opts);}
+window.addEventListener('wheel',stop,opts);window.addEventListener('touchstart',stop,opts);window.addEventListener('keydown',onKey,opts);window.addEventListener('scroll',onScroll,opts);(function tick(){if(cancelled)return;if(gen!==_navGen||Date.now()>until){off();return;}
+const de=document.documentElement;const sc=document.getElementById('maincontent');let pending=false;if(pos.main){if(sc&&sc.scrollHeight-sc.clientHeight>=pos.main){wroteMain=pos.main;sc.scrollTop=pos.main;}
+else pending=true;}
+if(pos.win){if(de.scrollHeight-de.clientHeight>=pos.win){wroteWin=pos.win;window.scrollTo(0,pos.win);}
+else pending=true;}
+if(pending)requestAnimationFrame(tick);else off();})();}
+let _titleHost='';function moduleUrl(className){const v=L.env.resource_version?('?v='+L.env.resource_version):'';return(L.env.base_url||'')+'/'+className.replace(/\./g,'/')+'.js'+v;}
+const PRAGMA_HEAD=2000;const PREFETCH_DEPTH=3;function pragmaDeps(src){const re=/(['"])require[ \t]+([^'"]+?)\1/g;const head=src.slice(0,PRAGMA_HEAD);const out=[];let m;while((m=re.exec(head)))
+out.push(m[2].split(/[ \t]+as[ \t]+/)[0]);return out;}
+const _seen=new Set();const _prefetched=new Set();const _warming=new Map();const _committed=new Set();function warmClass(name,depth,root){if(_prefetched.has(name))return;_prefetched.add(name);if(name.indexOf('.')<0||_seen.has(name))return;const req=fetch(moduleUrl(name),{credentials:'same-origin'});const body=req.then((res)=>(res.ok?res.text():'')).catch(()=>'');_warming.set(name,body.then(()=>{}));if(depth<PREFETCH_DEPTH)
+body.then((src)=>{if(_committed.has(root))return;for(const d of pragmaDeps(src))warmClass(d,depth+1,root);});}
+function prefetchSegs(segs){if(!Array.isArray(segs)||!segs.length)return;const res=tree.resolveSegs(segs);const className=tree.viewClassFor(res&&res.node);if(className)warmClass(className,0,className);}
+const WARM_WAIT_MS=5000;function warmedThen(className){_committed.add(className);const body=_warming.get(className);if(!body)return Promise.resolve();let t=0;return Promise.race([body,new Promise((r)=>{t=window.setTimeout(r,WARM_WAIT_MS);})]).finally(()=>window.clearTimeout(t));}
+function seed(){_shown=(L.env.dispatchpath||[]).slice();const here=tree.viewClassFor(tree.currentNode());if(here)
+_seen.add(here);_titleHost=(document.title.split('|')[0]||'').trim();adoptEntry();const curPage=document.body.getAttribute('data-page')||'';const vp=document.getElementById('view');if(vp){vp.setAttribute('data-page',curPage);_inflight=renderedIn(vp).catch(()=>{});}}
+const RENDER_TIMEOUT=15000;let _inflight=Promise.resolve();function stageView(contentHost){const wrapper=document.createElement('div');wrapper.className='fs-staging';const view=document.createElement('div');view.id='view';wrapper.appendChild(view);contentHost.insertBefore(wrapper,contentHost.firstChild);return{wrapper,view};}
+function renderedIn(view){const painted=()=>view.querySelector(':scope > :not(.spinning):not(script)')!==null;if(painted())return Promise.resolve();return new Promise((resolve,reject)=>{const timer=window.setTimeout(()=>{finish(()=>reject(new Error('the view did not render within '+RENDER_TIMEOUT+' ms')));},RENDER_TIMEOUT);const mo=new MutationObserver(()=>{if(painted()||view.childElementCount===0)finish(resolve);});function finish(settle){window.clearTimeout(timer);mo.disconnect();settle();}
+mo.observe(view,{childList:true});});}
+function dropStage(stage){if(stage.wrapper.parentNode)discard(stage.wrapper);}
+function commitStage(stage,contentHost){sheets.scopeToCurrentPage();sweepAround(contentHost,stage);const live=liveView(contentHost,stage);const page=stage.view.getAttribute('data-page');live.setAttribute('data-page',page);contentHost.setAttribute('data-page',page);const nodes=Array.from(stage.view.childNodes);window.L.dom.content(live,nodes);dropStage(stage);}
+function liveView(contentHost,stage){for(const el of contentHost.querySelectorAll(':scope > #view'))
+if(el!==stage.view)return el;const v=document.createElement('div');v.id='view';contentHost.appendChild(v);return v;}
+function sweepAround(contentHost,stage){Array.from(contentHost.children).forEach((c)=>{if(c.id!=='view'&&c.id!=='tabmenu'&&!c.classList.contains('fs-staging')&&!c.classList.contains('alert-message')&&c.nodeName!=='NOSCRIPT')
+discard(c);});stage.banners.forEach((b)=>{if(b.parentNode)discard(b);});}
+const PROGRESS_DELAY=150;let _progressPending=0;let _progressTimer=0;let _fadeTimer=0;function progressBar(){let bar=document.getElementById('fs-nav-progress');if(!bar){bar=document.createElement('div');bar.id='fs-nav-progress';bar.setAttribute('aria-hidden','true');document.body.insertBefore(bar,document.body.firstChild);}
+return bar;}
+function progressStart(){_progressPending++;window.clearTimeout(_progressTimer);_progressTimer=window.setTimeout(()=>{const bar=progressBar();if(bar.dataset.state==='done'){delete bar.dataset.state;getComputedStyle(bar).transform;}
+bar.dataset.state='active';},PROGRESS_DELAY);}
+function progressEnd(){if(--_progressPending>0)return;_progressPending=0;window.clearTimeout(_progressTimer);const bar=progressBar();if(bar.dataset.state!=='active')return;bar.dataset.state='done';window.clearTimeout(_fadeTimer);_fadeTimer=window.setTimeout(()=>{if(bar.dataset.state==='done')delete bar.dataset.state;},300);}
+function navigate(pathname,push,kbd){const segs=tree.segsFromPath(pathname);if(!segs)return false;if(sheets.documentPoisoned())return false;if(bodyLittered())return false;if(_menuFlushed)return false;if(typeof _!=='function'||typeof _('')!=='string')return false;if(_expired)return false;const res=tree.resolveSegs(segs);const node=res&&res.node;const className=tree.viewClassFor(node);if(!className)
+return false;if(typeof node.css==='string'&&node.css!==''&&!sheets.documentCarries(node.css))
+return false;const rsegs=res.segs;const contentHost=document.querySelector('.fs-content');if(!contentHost)return false;const gen=++_navGen;const restoreTo=_pendingRestore;_pendingRestore=null;_curPath=pathname;_curSearch='';for(const fn of _navCbs){try{fn(rsegs);}
+catch(e){console.error('footstrap: a navigation callback threw',e);}}
+ui.hideModal();L.env.requestpath=rsegs.slice();L.env.dispatchpath=rsegs.slice();L.env.pathinfo='/'+segs.join('/');L.env.nodespec={satisfied:true,action:node.action,title:node.title,depends:node.depends,readonly:tree.readonlyForSegs(rsegs)};if(push){const same=pathname===window.location.pathname;if(!same)_curId=newEntryId();history[same?'replaceState':'pushState']({fsid:_curId},'',pathname);}
+const title=node.title?_(node.title):'';document.title=title?(_titleHost+' | '+title):_titleHost;const tmain=document.querySelector('.fs-title-main');if(tmain)tmain.textContent=title||_titleHost;chrome.renderChrome();fit.forgetRest();const skip=kbd?document.querySelector('.fs-skip'):null;const main=skip||document.getElementById('maincontent');if(main)main.focus({preventScroll:true});const live=document.getElementById('fs-nav-status');if(live)live.textContent=title;const RT=window.L;const cached=_seen.has(className);const previous=_inflight;let release;_inflight=new Promise((r)=>{release=r;});progressStart();Promise.all([warmedThen(className),previous.catch(()=>{})]).then(()=>{if(gen!==_navGen)return null;L.Poll.queue.length=0;L.Poll.stop();clearViewIntervals();L.Poll.start();const uciWarm=flushUciCache();document.body.setAttribute('data-page',rsegs.join('-'));sheets.scopeToCurrentPage(rsegs,_shown);const mainHost=document.getElementById('maincontent');const outgoingBanners=mainHost?Array.from(mainHost.children).filter((c)=>c.classList.contains('alert-message')):[];const stage=stageView(contentHost);stage.banners=outgoingBanners;stage.view.setAttribute('data-page',rsegs.join('-'));const painted=renderedIn(stage.view);_seen.add(className);if(!cached)sheets.attributeTo(rsegs,gen);return Promise.resolve(uciWarm).then(()=>RT.require(className)).finally(()=>{if(!cached)sheets.attributeTo(null,gen);}).then((view)=>{if(!(view instanceof RT.view))
+throw new TypeError('Loaded class '+className+' is not a view');if(cached)new view.constructor();return painted;}).then(()=>{if(gen!==_navGen){dropStage(stage);return;}
+commitStage(stage,contentHost);_shown=rsegs.slice();const sc=document.getElementById('maincontent');const at=restoreTo||{};if(push||!at.win)window.scrollTo(0,0);if(sc&&(push||!at.main))sc.scrollTo(0,0);if(at.win||at.main)restoreScroll(restoreTo,gen);}).catch((e)=>{dropStage(stage);throw e;});}).catch((e)=>{console.error('footstrap: SPA nav to '+className+' failed, falling back to a full load',e);if(gen===_navGen)window.location=pathname;}).then(()=>{progressEnd();release();});return true;}
+function linkUrlFrom(ev){const a=ev.target.closest?.('a[href]');if(!a||(a.target&&a.target!=='_self')||a.hasAttribute('download'))
+return null;const raw=a.getAttribute('href');if(!raw||raw.charAt(0)==='#')return null;let url;try{url=new URL(a.href,window.location.href);}catch(e){return null;}
+return(url.origin===window.location.origin&&!url.search&&!url.hash)?url:null;}
+function prefetchFrom(ev){const url=linkUrlFrom(ev);if(url)prefetchSegs(tree.segsFromPath(url.pathname));}
+function bootDocumentIsOurs(){const node=tree.currentNode();if(!node||!node.action)
+return true;return tree.viewClassFor(node)!=null;}
+const CONTRACT_FNS=['L.require','L.dom.content','L.Poll.start/stop','L.Request.addInterceptor','rpc.addInterceptor','ui.hideModal','ui.hideIndicator'];function hasFns(path){const seg=path.split('.');const leaf=seg.pop();let node={L:window.L,ui:ui,rpc:rpc}[seg.shift()];for(const k of seg)node=node[k];return leaf.split('/').every((n)=>typeof node[n]==='function');}
+const CONTRACT_REST=[['L.env.{base_url,dispatchpath,requestpath,pathinfo,nodespec}',()=>{const env=window.L.env;return!!env&&['base_url','dispatchpath','requestpath','pathinfo','nodespec'].every((k)=>k in env);}],['L.Poll.queue',()=>Array.isArray(window.L.Poll.queue)]];function contractBreaks(){const gone=(probe)=>{try{return!probe();}
+catch(e){return true;}};return CONTRACT_FNS.filter((path)=>gone(()=>hasFns(path))).concat(CONTRACT_REST.filter(([,probe])=>gone(probe)).map(([name])=>name));}
+function wireRouter(){const broken=contractBreaks();if(broken.length){console.error('footstrap: this luci-base has no '+broken.join(', ')+' — the client router stays off and every link is a full page load, which is what the '+'theme did before it existed. Please report this line: '+'https://github.com/VizzleTF/luci-theme-footstrap/blob/main/docs/spa-router.md');return;}
+if(!bootDocumentIsOurs())
+return;document.addEventListener('click',(ev)=>{if(ev.defaultPrevented||ev.button!==0||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey)
+return;const url=linkUrlFrom(ev);if(!url)return;saveScroll();if(navigate(url.pathname,true,ev.detail===0))
+ev.preventDefault();},false);document.addEventListener('pointerover',prefetchFrom,{passive:true});document.addEventListener('focusin',prefetchFrom,{passive:true});document.addEventListener('pointerdown',prefetchFrom,{passive:true});window.addEventListener('popstate',()=>{const loc=window.location;if(loc.pathname===_curPath&&(!loc.search||loc.search===_curSearch)){adoptEntry();return;}
+if(loc.search){loc.reload();return;}
+saveScroll();adoptEntry();_pendingRestore=_scrollMem.get(_curId)||null;if(!navigate(window.location.pathname,false)){_pendingRestore=null;window.location.reload();}});}
+document.addEventListener('poll-stop',()=>{queueMicrotask(hidePollIndicatorIfEmpty);});watchSession();watchMenuFlush();const _navCbs=[];function onNavigate(fn){if(typeof fn==='function')_navCbs.push(fn);}
+return baseclass.extend({seed,wire:wireRouter,onNavigate,prefetchSegs});

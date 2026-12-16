@@ -1,0 +1,3 @@
+config footstrap 'settings'
+	option layout 'sidebar'
+	option palette 'bootstrap'

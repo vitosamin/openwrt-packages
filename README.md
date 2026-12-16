@@ -1,0 +1,68 @@
+# OpenWrt-пакеты VTM
+
+Пакеты для **OpenWrt 25.12.6** (Banana Pi BPI-R4), менеджер пакетов `apk`.
+Разработчик: **vitosamintm**.
+
+| Пакет | Версия | Назначение |
+|---|---|---|
+| `luci-theme-keenetic` | 1.1.8 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
+| `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
+| `luci-app-singbox-manager` | 1.1.5 | Страница Singbox VTM в LuCI |
+| `luci-app-br4fan` | 1.0.2 | Fan Control **только для Banana Pi BPI-R4** |
+
+## Установка
+
+Все пакеты, кроме Fan Control, одной командой:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/vitosamin/openwrt-packages/main/install.sh | sh
+```
+
+Скрипт скачивает APK из последнего релиза, проверяет SHA256 и ставит тему,
+температурный виджет и Singbox VTM. **Fan Control он не ставит** — он только для
+BPI-R4, если нужен:
+
+```sh
+wget -O /tmp/luci-app-br4fan.apk https://github.com/vitosamin/openwrt-packages/releases/latest/download/luci-app-br4fan-1.0.2-r1.apk
+apk add --allow-untrusted /tmp/luci-app-br4fan.apk
+```
+
+Вручную (пример для темы):
+
+```sh
+wget -O /tmp/luci-theme-keenetic.apk https://github.com/vitosamin/openwrt-packages/releases/latest/download/luci-theme-keenetic-1.1.8-r1.apk
+apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
+```
+
+## После установки
+
+- Тема: **System → System → Language and Style → Design**, выбрать Keenetic или Classic.
+- Singbox VTM: **Services → Singbox VTM**.
+- Температура: появится автоматически в **Overview**.
+- Fan Control: **Fan Control** в LuCI; только BPI-R4.
+
+Тема выбирается и из консоли:
+
+```sh
+uci set luci.themes.Keenetic='/luci-static/footstrap'
+uci set luci.themes.Classic='/luci-static/classic'
+uci set luci.main.mediaurlbase='/luci-static/footstrap'
+uci commit luci
+```
+
+## Требования
+
+- OpenWrt 25.12.x, пакетный менеджер `apk`.
+- `luci-app-singbox-manager` требует `sing-box`, `jq`, `curl` и установленный
+  `singbox-manager`; при наличии панели страница показывает статус и управление.
+- `luci-app-temp-status` — форк upstream-пакета с нашим виджетом; заменяет
+  upstream 0.8.1-r1, i18n-пакет остаётся отдельным.
+- `luci-app-br4fan` рассчитан только на Banana Pi BPI-R4.
+
+## Безопасность
+
+APK проверяются по `SHA256SUMS` из релиза. Пакеты ставятся с
+`--allow-untrusted`, потому что это локальные сборки без подписи ленты.
+Скрипт не меняет SSH/firewall/DNS и не перезагружает роутер.
+
+Разработчик: **vitosamintm** · English: [README.en.md](README.en.md)

@@ -1,0 +1,11 @@
+#!/bin/sh
+uci -q delete luci.themes.Footstrap || true
+uci -q delete luci.themes.Bootstrap || true
+uci set luci.themes.Keenetic='/luci-static/footstrap'
+uci set luci.themes.Classic='/luci-static/classic'
+uci set luci.main.mediaurlbase='/luci-static/footstrap'
+uci -q get footstrap.settings.layout >/dev/null || uci set footstrap.settings.layout='sidebar'
+uci -q get footstrap.settings.palette >/dev/null || uci set footstrap.settings.palette='bootstrap'
+uci commit luci
+uci commit footstrap
+exit 0

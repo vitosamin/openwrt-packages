@@ -1,0 +1,25 @@
+#!/bin/sh
+. /lib/functions.sh
+config_load br4fan
+config_get_bool enabled main enabled 1
+config_get poll main poll 5
+config_get low_temp main low_temp 40
+config_get max_temp main max_temp 75
+config_get low_pwm main low_pwm 50
+config_get max_pwm main max_pwm 255
+config_get panic_temp main panic_temp 85
+config_get hysteresis main hysteresis 2
+temp=0; pwm=0; policy="unknown"; service=false
+for h in /sys/class/hwmon/hwmon*; do
+	[ -r "$h/name" ] || continue
+	n=$(cat "$h/name" 2>/dev/null)
+	case "$n" in
+		cpu_thermal) raw=$(cat "$h/temp1_input" 2>/dev/null); [ -n "$raw" ] && temp=$((raw / 1000));;
+		pwmfan) p=$(cat "$h/pwm1" 2>/dev/null); [ -n "$p" ] && pwm=$p;;
+	esac
+done
+[ -r /sys/class/thermal/thermal_zone0/policy ] && policy=$(cat /sys/class/thermal/thermal_zone0/policy 2>/dev/null)
+[ -n "$(pidof br4-fan-control 2>/dev/null)" ] && service=true
+pct=$((pwm * 100 / 255))
+[ "$pct" -gt 100 ] && pct=100
+printf '{"temp":%s,"pwm":%s,"pwm_pct":%s,"policy":"%s","service":%s,"enabled":%s,"poll":%s,"low_temp":%s,"max_temp":%s,"low_pwm":%s,"max_pwm":%s,"panic_temp":%s,"hysteresis":%s}\n' "$temp" "$pwm" "$pct" "$policy" "$service" "$enabled" "$poll" "$low_temp" "$max_temp" "$low_pwm" "$max_pwm" "$panic_temp" "$hysteresis"

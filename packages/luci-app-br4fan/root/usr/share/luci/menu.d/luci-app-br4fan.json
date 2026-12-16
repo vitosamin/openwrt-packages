@@ -1,0 +1,13 @@
+{
+	"admin/system/br4fan": {
+		"title": "Fan Control",
+		"order": 90,
+		"action": {
+			"type": "view",
+			"path": "br4fan/overview"
+		},
+		"depends": {
+			"acl": [ "luci-app-br4fan" ]
+		}
+	}
+}

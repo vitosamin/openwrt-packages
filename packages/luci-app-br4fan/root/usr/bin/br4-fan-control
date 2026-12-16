@@ -1,0 +1,79 @@
+#!/bin/sh
+# BPI-R4 temperature fan control. Takes the PWM fan away from the kernel
+# thermal governor and owns it with a linear temperature curve.
+. /lib/functions.sh
+config_load br4fan
+config_get_bool enabled main enabled 1
+[ "$enabled" = "1" ] || exit 0
+config_get poll main poll 5
+config_get t_low main low_temp 40
+config_get t_max main max_temp 75
+config_get pwm_low main low_pwm 50
+config_get pwm_max main max_pwm 255
+config_get panic_temp main panic_temp 85
+config_get hyst main hysteresis 2
+
+find_hwmon() {
+	for d in /sys/class/hwmon/hwmon*; do
+		[ -r "$d/name" ] || continue
+		[ "$(cat "$d/name" 2>/dev/null)" = "$1" ] && { echo "$d"; return 0; }
+	done
+	return 1
+}
+
+TEMP_HW=$(find_hwmon cpu_thermal) || TEMP_HW=
+PWM_HW=$(find_hwmon pwmfan) || PWM_HW=
+[ -n "$PWM_HW" ] || { logger -t br4-fan "pwmfan hwmon not found"; exit 0; }
+PWM="$PWM_HW/pwm1"
+PWM_EN="$PWM_HW/pwm1_enable"
+TEMP=""
+[ -n "$TEMP_HW" ] && TEMP="$TEMP_HW/temp1_input"
+
+# Kernel thermal fan control would fight our curve. Use userspace policy and
+# release the pwm-fan cooling device; CPU throttling remains independent.
+for z in /sys/class/thermal/thermal_zone*; do
+	[ -w "$z/policy" ] && echo user_space > "$z/policy" 2>/dev/null
+done
+for c in /sys/class/thermal/cooling_device*; do
+	[ "$(cat "$c/type" 2>/dev/null)" = "pwm-fan" ] && echo 0 > "$c/cur_state" 2>/dev/null
+done
+[ -w "$PWM_EN" ] && echo 1 > "$PWM_EN" 2>/dev/null
+
+last_temp=-999
+last_pwm=-1
+while :; do
+	raw=""
+	[ -n "$TEMP" ] && raw=$(cat "$TEMP" 2>/dev/null)
+	case "$raw" in
+		''|*[!0-9]*) temp="";;
+		*) temp=$((raw / 1000));;
+	esac
+	if [ -z "$temp" ] || [ "$temp" -ge "$panic_temp" ]; then
+		pwm="$pwm_max"
+		reason="fail-safe"
+	else
+		if [ "$temp" -le "$t_low" ]; then
+			pwm="$pwm_low"
+		elif [ "$temp" -ge "$t_max" ]; then
+			pwm="$pwm_max"
+		else
+			pwm=$(( pwm_low + (temp - t_low) * (pwm_max - pwm_low) / (t_max - t_low) ))
+		fi
+		reason="temp=${temp}C"
+	fi
+	if [ "$pwm" -lt 0 ]; then pwm=0; fi
+	if [ "$pwm" -gt 255 ]; then pwm=255; fi
+	# Deadband against sensor noise; always obey panic immediately.
+	if [ "$last_pwm" -ge 0 ] && [ -n "$temp" ] && [ "$temp" -lt "$panic_temp" ] && [ "$temp" -ge $((last_temp - hyst)) ] && [ "$temp" -le $((last_temp + hyst)) ]; then
+		sleep "$poll"
+		continue
+	fi
+	if [ "$pwm" != "$last_pwm" ]; then
+		[ -w "$PWM_EN" ] && echo 1 > "$PWM_EN" 2>/dev/null
+		echo "$pwm" > "$PWM" 2>/dev/null
+		logger -t br4-fan "PWM=${pwm} (${reason})"
+		last_pwm="$pwm"
+	fi
+	last_temp="$temp"
+	sleep "$poll"
+done

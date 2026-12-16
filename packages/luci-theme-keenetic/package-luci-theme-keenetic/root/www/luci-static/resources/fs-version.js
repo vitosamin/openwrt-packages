@@ -1,0 +1,2 @@
+'use strict';'require baseclass';const FS_VERSION='26.345.78775~a82301f';function isReal(){return((/^\d+\.\d+/).test(FS_VERSION))&&!((/-dev$/).test(FS_VERSION));}
+return baseclass.extend({REPO_URL:'https://github.com/vitosamin',label:()=>(isReal()?('Keenetic v'+FS_VERSION+' · vitosamintm'):'Keenetic (dev) · vitosamintm')});

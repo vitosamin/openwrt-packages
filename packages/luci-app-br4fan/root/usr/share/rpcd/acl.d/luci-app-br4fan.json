@@ -1,0 +1,21 @@
+{
+	"luci-app-br4fan": {
+		"description": "Grant access to BPI-R4 fan control",
+		"read": {
+			"cgi-io": [ "exec" ],
+			"file": {
+				"/usr/bin/br4-fan-status": [ "exec" ],
+				"/usr/bin/br4-fan-api status": [ "exec" ]
+			},
+			"ubus": { "file": [ "exec" ] },
+			"uci": [ "br4fan" ]
+		},
+		"write": {
+			"file": {
+				"/usr/bin/br4-fan-api set *": [ "exec" ]
+			},
+			"ubus": { "file": [ "exec" ] },
+			"uci": [ "br4fan" ]
+		}
+	}
+}

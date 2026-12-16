@@ -1,0 +1,33 @@
+#!/bin/sh
+isnum() { case "$1" in ''|*[!0-9]*) return 1;; esac; return 0; }
+case "$1" in
+	status)
+		exec /usr/bin/br4-fan-status
+		;;
+	set)
+		shift
+		[ $# -eq 8 ] || { echo '{"ok":false,"error":"нужно 8 параметров"}'; exit 1; }
+		enabled=$1; low_temp=$2; max_temp=$3; low_pwm=$4; max_pwm=$5; panic_temp=$6; hysteresis=$7; poll=$8
+		for v in "$enabled" "$low_temp" "$max_temp" "$low_pwm" "$max_pwm" "$panic_temp" "$hysteresis" "$poll"; do isnum "$v" || { echo '{"ok":false,"error":"ожидаются числа"}'; exit 1; }; done
+		[ "$enabled" -eq 0 ] || [ "$enabled" -eq 1 ] || { echo '{"ok":false,"error":"enabled 0/1"}'; exit 1; }
+		[ "$poll" -ge 1 ] && [ "$poll" -le 300 ] || { echo '{"ok":false,"error":"poll 1..300"}'; exit 1; }
+		[ "$low_temp" -ge 20 ] && [ "$low_temp" -le 90 ] || { echo '{"ok":false,"error":"low_temp 20..90"}'; exit 1; }
+		[ "$max_temp" -gt "$low_temp" ] && [ "$max_temp" -le 100 ] || { echo '{"ok":false,"error":"max_temp > low_temp и <=100"}'; exit 1; }
+		[ "$low_pwm" -ge 0 ] && [ "$low_pwm" -le 255 ] || { echo '{"ok":false,"error":"low_pwm 0..255"}'; exit 1; }
+		[ "$max_pwm" -ge "$low_pwm" ] && [ "$max_pwm" -le 255 ] || { echo '{"ok":false,"error":"max_pwm >= low_pwm и <=255"}'; exit 1; }
+		[ "$panic_temp" -gt "$max_temp" ] && [ "$panic_temp" -le 110 ] || { echo '{"ok":false,"error":"panic_temp > max_temp и <=110"}'; exit 1; }
+		[ "$hysteresis" -ge 0 ] && [ "$hysteresis" -le 20 ] || { echo '{"ok":false,"error":"hysteresis 0..20"}'; exit 1; }
+		uci set br4fan.main.enabled="$enabled"
+		uci set br4fan.main.low_temp="$low_temp"
+		uci set br4fan.main.max_temp="$max_temp"
+		uci set br4fan.main.low_pwm="$low_pwm"
+		uci set br4fan.main.max_pwm="$max_pwm"
+		uci set br4fan.main.panic_temp="$panic_temp"
+		uci set br4fan.main.hysteresis="$hysteresis"
+		uci set br4fan.main.poll="$poll"
+		uci commit br4fan
+		/etc/init.d/br4-fan restart >/dev/null 2>&1
+		echo '{"ok":true}'
+		;;
+	*) echo '{"ok":false,"error":"неизвестное действие"}'; exit 1;;
+esac
