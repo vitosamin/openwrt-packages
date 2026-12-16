@@ -41,6 +41,20 @@ apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
 - Temperature appears on **Overview**.
 - Fan Control is under **Fan Control** in LuCI (BPI-R4 only).
 
+## Updating packages
+
+- **From LuCI:** **Services → Singbox VTM → VTM packages → Install all**. It takes
+  the latest release and updates the theme, temperature widget and Singbox VTM
+  LuCI page. Fan Control is not touched.
+- **Script:** run `install.sh` again to install the latest APKs.
+- **Manual:** download an APK from the latest release and run
+  `apk add --allow-untrusted`.
+
+`apk upgrade` will not update these packages yet: there is no signed APK feed.
+The web panel self-update (:9091) updates the panel and, on OpenWrt 25.12.6,
+installs the current `luci-app-singbox-manager`; it does not update the theme or
+temperature widget by itself.
+
 ## Requirements
 
 - OpenWrt 25.12.x with `apk`.

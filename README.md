@@ -50,6 +50,20 @@ uci set luci.main.mediaurlbase='/luci-static/footstrap'
 uci commit luci
 ```
 
+## Обновление пакетов
+
+- **Из LuCI:** **Services → Singbox VTM → VTM packages → Install all**. Кнопка
+  берёт последний релиз и ставит тему, температуру и LuCI-страницу Singbox VTM;
+  Fan Control не трогает.
+- **Скриптом:** повторно выполнить `install.sh` — он поставит свежие APK.
+- **Вручную:** скачать APK из последнего релиза и выполнить
+  `apk add --allow-untrusted`.
+
+`apk upgrade` эти пакеты сам не обновит: своего подписанного APK-фида у
+репозитория пока нет. Автообновление самой веб-панели (:9091) обновляет
+менеджер и на OpenWrt 25.12.6 ставит свежий `luci-app-singbox-manager`, но
+тему и виджет температуры отдельно не обновляет.
+
 ## Требования
 
 - OpenWrt 25.12.x, пакетный менеджер `apk`.
