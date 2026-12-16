@@ -7,7 +7,7 @@ Developer: **vitosamintm**.
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.8 | Keenetic sidebar + Classic top menu themes |
 | `luci-app-temp-status` | 0.8.1-r3 | Compact Overview temperature widget, RU/EN |
-| `luci-app-singbox-manager` | 1.1.5 | Singbox VTM LuCI status page |
+| `luci-app-singbox-manager` | 1.1.6 | Singbox VTM LuCI status page |
 | `luci-app-br4fan` | 1.0.2 | Fan Control, **Banana Pi BPI-R4 only** |
 
 ## Install

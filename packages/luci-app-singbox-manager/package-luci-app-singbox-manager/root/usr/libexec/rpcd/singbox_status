@@ -1,0 +1,236 @@
+#!/bin/sh
+. /usr/share/libubox/jshn.sh
+
+panel_json() {
+	[ -r /etc/sing-box/state.json ] || return
+	command -v jq >/dev/null 2>&1 || return
+	jq -c -n --slurpfile state /etc/sing-box/state.json --slurpfile clash /tmp/sb-proxies.json '
+		($clash[0].proxies["proxy-default"].all // []) as $all |
+		($clash[0].proxies["proxy-default"].now // "") as $now |
+		{
+			servers: [
+				$all[] as $tag |
+				($state[0].proxies[] | select(.tag == $tag)) as $p |
+				{
+					tag: $tag,
+					name: ($p.name // $tag),
+					protocol: ($p.protocol // "?"),
+					delay: (($clash[0].proxies[$tag].history // []) | if length > 0 then .[-1].delay else null end),
+					active: ($tag == $now)
+				}
+			],
+			counts: {
+				servers: ($state[0].proxies | length),
+				groups: (($state[0].groups // {}) | length)
+			}
+		}' 2>/dev/null
+}
+
+status() {
+	local release sbver panelver sb_running=0 panel_running=0
+	local clash_ok=0 active="" connections=0 download=0 upload=0
+	local base secret panel=""
+
+	release=$(sed -n "s/^DISTRIB_RELEASE='\(.*\)'/\1/p" /etc/openwrt_release 2>/dev/null)
+	[ -n "$release" ] || release="unknown"
+
+	pidof sing-box >/dev/null 2>&1 && sb_running=1
+	pidof singbox-manager >/dev/null 2>&1 && panel_running=1
+
+	sbver=$(/usr/bin/sing-box version 2>/dev/null | head -n 1 | sed 's/^sing-box version //')
+	panelver=$(/usr/bin/singbox-manager -version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1)
+
+	base=$(jsonfilter -i /etc/sing-box/config.d/00-base.json -e '@.experimental.clash_api.external_controller' 2>/dev/null)
+	secret=$(jsonfilter -i /etc/sing-box/config.d/00-base.json -e '@.experimental.clash_api.secret' 2>/dev/null)
+	[ -n "$base" ] || base="127.0.0.1:9090"
+	case "$base" in
+		http://*|https://*) ;;
+		*) base="http://$base" ;;
+	esac
+
+	if [ -n "$secret" ]; then
+		set -- -H "Authorization: Bearer $secret"
+	else
+		set --
+	fi
+
+	if curl -fsS -m 2 "$@" "$base/proxies" -o /tmp/sb-proxies.json 2>/dev/null &&
+	   curl -fsS -m 2 "$@" "$base/connections" -o /tmp/sb-connections.json 2>/dev/null; then
+		clash_ok=1
+		active=$(jsonfilter -i /tmp/sb-proxies.json -e '@.proxies["proxy-default"].now' 2>/dev/null)
+		[ -n "$active" ] || active=$(jsonfilter -i /tmp/sb-proxies.json -e '@.proxies.GLOBAL.now' 2>/dev/null)
+		connections=$(grep -o '"id":' /tmp/sb-connections.json 2>/dev/null | wc -l | tr -d ' ')
+		download=$(jsonfilter -i /tmp/sb-connections.json -e '@.downloadTotal' 2>/dev/null)
+		upload=$(jsonfilter -i /tmp/sb-connections.json -e '@.uploadTotal' 2>/dev/null)
+		panel=$(panel_json)
+	fi
+	rm -f /tmp/sb-proxies.json /tmp/sb-connections.json
+
+	json_init
+	json_add_boolean "supported" "$( [ "$release" = "25.12.6" ] && echo 1 || echo 0 )"
+	json_add_string "release" "$release"
+	json_add_boolean "singbox_running" "$sb_running"
+	json_add_boolean "panel_running" "$panel_running"
+	json_add_string "singbox_version" "$sbver"
+	json_add_string "panel_version" "$panelver"
+	json_add_boolean "clash_ok" "$clash_ok"
+	json_add_string "active" "$active"
+	json_add_int "connections" "${connections:-0}"
+	json_add_int "download" "${download:-0}"
+	json_add_int "upload" "${upload:-0}"
+	json_add_string "panel" "$panel"
+	json_dump
+}
+
+install_vtm() {
+	local tmp url name expected got installed=""
+
+	json_init
+	json_add_boolean "ok" 0
+	case "$(sed -n 's/^DISTRIB_RELEASE=//p' /etc/openwrt_release 2>/dev/null | tr -d '"')" in
+		25.12.*) ;;
+		*) json_add_string "error" "OpenWrt 25.12 required"; json_dump; return ;;
+	esac
+	if ! command -v jq >/dev/null 2>&1; then
+		json_add_string "error" "jq is required"
+		json_dump
+		return
+	fi
+	tmp=$(mktemp -d /tmp/sb-install.XXXXXX 2>/dev/null) || {
+		json_add_string "error" "cannot create temp dir"
+		json_dump
+		return
+	}
+	if ! curl -fsSL --retry 2 -m 25 "https://api.github.com/repos/vitosamin/openwrt-packages/releases/latest" -o "$tmp/release.json" 2>/dev/null; then
+		rm -rf "$tmp"
+		json_add_string "error" "GitHub release unavailable"
+		json_dump
+		return
+	fi
+	if ! curl -fsSL --retry 2 -m 25 "https://github.com/vitosamin/openwrt-packages/releases/latest/download/SHA256SUMS" -o "$tmp/SHA256SUMS" 2>/dev/null; then
+		rm -rf "$tmp"
+		json_add_string "error" "SHA256SUMS unavailable"
+		json_dump
+		return
+	fi
+	jq -r '.assets[] | select(.name | test("^luci-(theme-keenetic|app-temp-status|app-singbox-manager)-.*\\.apk$")) | .browser_download_url' "$tmp/release.json" > "$tmp/urls" 2>/dev/null
+	if [ ! -s "$tmp/urls" ]; then
+		rm -rf "$tmp"
+		json_add_string "error" "No VTM package assets found"
+		json_dump
+		return
+	fi
+	while IFS= read -r url; do
+		name=${url##*/}
+		if ! curl -fsSL --retry 2 -m 60 "$url" -o "$tmp/$name" 2>/dev/null; then
+			rm -rf "$tmp"
+			json_add_string "error" "Download failed: $name"
+			json_dump
+			return
+		fi
+		expected=$(awk -v f="dist/$name" '$2==f {print $1}' "$tmp/SHA256SUMS" | head -1)
+		got=$(sha256sum "$tmp/$name" | awk '{print $1}')
+		if [ -z "$expected" ] || [ "$got" != "$expected" ]; then
+			rm -rf "$tmp"
+			json_add_string "error" "Checksum failed: $name"
+			json_dump
+			return
+		fi
+		if ! apk add --allow-untrusted "$tmp/$name" >/tmp/singbox-install.log 2>&1; then
+			rm -rf "$tmp"
+			json_add_string "error" "apk failed: $name"
+			json_dump
+			return
+		fi
+		installed="$installed $name"
+	done < "$tmp/urls"
+
+	uci set luci.themes.Keenetic='/luci-static/footstrap' 2>/dev/null
+	uci set luci.themes.Classic='/luci-static/classic' 2>/dev/null
+	uci set luci.main.mediaurlbase='/luci-static/footstrap' 2>/dev/null
+	uci commit luci 2>/dev/null
+
+	rm -rf "$tmp"
+	json_add_boolean "ok" 1
+	json_add_string "installed" "$installed"
+	json_add_string "skipped" "luci-app-br4fan (BPI-R4 only)"
+	json_add_string "message" "Installed VTM packages. Reload LuCI to see the new version."
+	json_dump
+}
+
+select_server() {
+	local input="$1" server base secret code tmp
+
+	server=$(printf '%s' "$input" | jq -r '.server // empty' 2>/dev/null)
+	json_init
+	json_add_boolean "ok" 0
+	if [ -z "$server" ]; then
+		json_add_string "error" "server is required"
+		json_dump
+		return
+	fi
+
+	base=$(jsonfilter -i /etc/sing-box/config.d/00-base.json -e '@.experimental.clash_api.external_controller' 2>/dev/null)
+	secret=$(jsonfilter -i /etc/sing-box/config.d/00-base.json -e '@.experimental.clash_api.secret' 2>/dev/null)
+	[ -n "$base" ] || base="127.0.0.1:9090"
+	case "$base" in http://*|https://*) ;; *) base="http://$base" ;; esac
+	if [ -n "$secret" ]; then
+		set -- -H "Authorization: Bearer $secret"
+	else
+		set --
+	fi
+
+	tmp="/tmp/sb-proxies-select.json"
+	if ! curl -fsS -m 2 "$@" "$base/proxies" -o "$tmp" 2>/dev/null; then
+		rm -f "$tmp"
+		json_add_string "error" "Clash API unavailable"
+		json_dump
+		return
+	fi
+	if ! jq -e --arg s "$server" '.proxies["proxy-default"].all | index($s) != null' "$tmp" >/dev/null 2>&1; then
+		rm -f "$tmp"
+		json_add_string "error" "server is not in proxy-default"
+		json_dump
+		return
+	fi
+	rm -f "$tmp"
+
+	code=$(curl -sS -m 3 -X PUT "$@" -H 'Content-Type: application/json' 		-d "$(jq -cn --arg s "$server" '{name:$s}')" 		-o /dev/null -w '%{http_code}' "$base/proxies/proxy-default" 2>/dev/null)
+	if [ "${code:-000}" -ge 200 ] && [ "${code:-000}" -lt 300 ]; then
+		json_add_boolean "ok" 1
+		json_add_string "server" "$server"
+	else
+		json_add_string "error" "Clash API HTTP ${code:-000}"
+	fi
+	json_dump
+}
+
+service_action() {
+	local svc="$1" action="$2" rc
+
+	/etc/init.d/"$svc" "$action" >/dev/null 2>&1
+	rc=$?
+
+	json_init
+	json_add_boolean "ok" "$( [ "$rc" -eq 0 ] && echo 1 || echo 0 )"
+	json_dump
+}
+
+case "$1" in
+	list)
+		echo '{"status":{},"select_server":{},"install_vtm":{},"start_singbox":{},"stop_singbox":{},"restart_singbox":{},"start_manager":{},"stop_manager":{},"restart_manager":{}}'
+		;;
+	call)
+		case "$2" in
+			status) status ;;
+			select_server) select_server "$(cat)" ;;
+			install_vtm) install_vtm ;;
+			start_singbox) service_action sing-box start ;;
+			stop_singbox) service_action sing-box stop ;;
+			restart_singbox) service_action sing-box restart ;;
+			start_manager) service_action singbox-manager start ;;
+			stop_manager) service_action singbox-manager stop ;;
+			restart_manager) service_action singbox-manager restart ;;
+		esac
+		;;
+esac

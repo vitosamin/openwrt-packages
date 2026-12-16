@@ -1,0 +1,16 @@
+{
+	"luci-app-singbox-manager": {
+		"description": "Singbox VTM status",
+		"read": {
+			"ubus": {
+				"singbox_status": [ "status" ]
+			},
+			"uci": [ "*" ]
+		},
+		"write": {
+			"ubus": {
+				"singbox_status": [ "select_server", "install_vtm", "start_singbox", "stop_singbox", "restart_singbox", "start_manager", "stop_manager", "restart_manager" ]
+			}
+		}
+	}
+}
