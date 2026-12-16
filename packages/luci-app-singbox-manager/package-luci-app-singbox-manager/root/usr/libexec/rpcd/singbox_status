@@ -114,7 +114,7 @@ install_vtm() {
 		json_dump
 		return
 	fi
-	jq -r '.assets[] | select(.name | test("^luci-(theme-keenetic|app-temp-status|app-singbox-manager)-.*\\.apk$")) | .browser_download_url' "$tmp/release.json" > "$tmp/urls" 2>/dev/null
+	jq -r '.assets[] | select(.name | endswith(".apk")) | select(.name | startswith("luci-")) | select(.name | contains("br4fan") | not) | .browser_download_url' "$tmp/release.json" > "$tmp/urls" 2>/dev/null
 	if [ ! -s "$tmp/urls" ]; then
 		rm -rf "$tmp"
 		json_add_string "error" "No VTM package assets found"

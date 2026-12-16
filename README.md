@@ -7,7 +7,7 @@
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.8 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
-| `luci-app-singbox-manager` | 1.1.7 | Страница Singbox VTM в LuCI |
+| `luci-app-singbox-manager` | 1.1.8 | Страница Singbox VTM в LuCI |
 | `luci-app-br4fan` | 1.0.2 | Fan Control **только для Banana Pi BPI-R4** |
 
 ## Установка
