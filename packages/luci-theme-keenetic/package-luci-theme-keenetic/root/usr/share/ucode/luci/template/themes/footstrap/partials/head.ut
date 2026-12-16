@@ -16,7 +16,7 @@
 	let _sd = {};
 	for (let k, l in {
 		layout: [ 'sidebar', 'top' ], login_style: [ 'a', 'b', 'c' ], darkmode: [ 'auto', 'light', 'dark' ],
-		palette: [ 'footstrap', 'hicontrast', 'bootstrap', '2020', 'forum' ], wallpaper: [ 'off', 'pattern', 'file' ],
+		palette: [ 'footstrap', 'hicontrast', 'bootstrap', '2020', 'forum', 'tealnight', 'graphite', 'warm' ], wallpaper: [ 'off', 'pattern', 'file' ],
 		pattern_ink: [ 'theme', 'original' ], autocollapse: [ 'on', 'off' ], submenu_open: [ 'hover', 'click' ],
 		density: [ 'compact', 'normal', 'large' ], material: [ 'flat', 'frosted', 'acrylic' ]
 	})

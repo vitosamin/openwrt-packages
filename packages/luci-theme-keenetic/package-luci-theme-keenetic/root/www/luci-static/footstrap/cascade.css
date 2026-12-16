@@ -1084,13 +1084,21 @@ body[data-page="admin-status-overview"] #maincontent .table th{padding:1px 12px 
 /* Overview: System must not span two rows; both cards stretch to the same height */
 body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!important;height:100%!important;align-self:stretch!important}
 
+
+/* Global night palettes: Teal Night, Graphite, Warm. */
+:root[data-palette=tealnight]{--fs-bg-base:#0a1115;--fs-panel-base:#10191f;--fs-panel2-base:#152128;--fs-border-base:#263842;--fs-text:#e7eef3;--fs-dim:#93a4af;--fs-faint:#7a8d98;--fs-accent-base:#5aa9c8;--fs-track:#1b2a33;--fs-good-base:#6fd39a;--fs-warn-base:#e2b56b;--fs-danger-base:#ef7a7a;--fs-on-accent:#071014;--fs-on-good:#071014;--fs-on-warn:#071014;--fs-on-danger:#071014;--fs-bar-bg:#10191f;--fs-placeholder-mix:64%;--fs-accent-soft-mix:15%;color-scheme:dark}
+:root[data-palette=graphite]{--fs-bg-base:#0e0f11;--fs-panel-base:#17191c;--fs-panel2-base:#1f2226;--fs-border-base:#30353b;--fs-text:#e9ecef;--fs-dim:#98a0a8;--fs-faint:#7f8891;--fs-accent-base:#8fb3c7;--fs-track:#24282d;--fs-good-base:#7fd3a6;--fs-warn-base:#d8b26a;--fs-danger-base:#e98787;--fs-on-accent:#0c0f12;--fs-on-good:#0c0f12;--fs-on-warn:#0c0f12;--fs-on-danger:#0c0f12;--fs-bar-bg:#17191c;--fs-placeholder-mix:64%;--fs-accent-soft-mix:15%;color-scheme:dark}
+:root[data-palette=warm]{--fs-bg-base:#14100d;--fs-panel-base:#1b1612;--fs-panel2-base:#241d18;--fs-border-base:#3b2e25;--fs-text:#f0e8e0;--fs-dim:#b7a89c;--fs-faint:#9a8b7e;--fs-accent-base:#d39a62;--fs-track:#2c231d;--fs-good-base:#8fc98f;--fs-warn-base:#e2b56b;--fs-danger-base:#e28373;--fs-on-accent:#1a120c;--fs-on-good:#1a120c;--fs-on-warn:#1a120c;--fs-on-danger:#1a120c;--fs-bar-bg:#1b1612;--fs-placeholder-mix:64%;--fs-accent-soft-mix:15%;color-scheme:dark}
+:root[data-palette=tealnight][data-darkmode=true],:root[data-palette=graphite][data-darkmode=true],:root[data-palette=warm][data-darkmode=true]{color-scheme:dark}
+
+:root[data-login-style]{--login-bg:var(--fs-bg);--login-panel:var(--fs-panel);--login-field:var(--fs-panel2);--login-border:var(--fs-border);--login-text:var(--fs-text);--login-dim:var(--fs-dim);--login-faint:var(--fs-faint);--login-accent:var(--fs-accent);--login-accent-hover:color-mix(in srgb,var(--fs-accent) 82%,white);--login-on-accent:var(--fs-on-accent)}
 /* Login page styles: selectable in Design → Login page. Default is Split (A). */
 .fs-login-brand{display:none}
 .fs-login-stage{width:100%;box-sizing:border-box}
 :root[data-login-style] .fs-login{box-sizing:border-box}
 :root[data-login-style=a] .fs-login-stage{display:grid;grid-template-columns:minmax(420px,43%) 1fr;min-height:100vh;margin:0;max-width:none}
-:root[data-login-style=a] .fs-login-brand{display:flex;position:relative;overflow:hidden;flex-direction:column;justify-content:space-between;padding:46px 48px;background:#0c151a;border-right:1px solid #1d2a32}
-:root[data-login-style=a] .fs-login-brand:before{content:"";position:absolute;width:760px;height:760px;left:-360px;top:34%;border-radius:50%;border:1px solid rgba(89,169,202,.18);box-shadow:0 0 0 84px rgba(89,169,202,.045),0 0 0 170px rgba(89,169,202,.025);pointer-events:none}
+:root[data-login-style=a] .fs-login-brand{display:flex;position:relative;overflow:hidden;flex-direction:column;justify-content:space-between;padding:46px 48px;background:var(--login-panel);border-right:1px solid var(--login-border)}
+:root[data-login-style=a] .fs-login-brand:before{content:"";position:absolute;width:760px;height:760px;left:-360px;top:34%;border-radius:50%;border:1px solid color-mix(in srgb,var(--login-accent) 18%,transparent);box-shadow:0 0 0 84px color-mix(in srgb,var(--login-accent) 5%,transparent),0 0 0 170px color-mix(in srgb,var(--login-accent) 3%,transparent);pointer-events:none}
 :root[data-login-style=a] .fs-login-brand:after{content:"";position:absolute;top:0;bottom:0;right:96px;width:1px;background:linear-gradient(to bottom,transparent,#5aa9c733,transparent);pointer-events:none}
 :root[data-login-style=a] .fs-login{margin:0;width:min(360px,calc(100% - 64px));justify-self:center;align-self:center;background:transparent;border:0;border-radius:0;box-shadow:none;padding:0}
 :root[data-login-style=a] .fs-login-host{display:none}
@@ -1098,8 +1106,8 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-login-style=a] .fs-login-foot{margin-top:32px}
 :root[data-login-style=a] .fs-login-brand-copy{position:relative;z-index:1}
 :root[data-login-style=a] .fs-login-brandtitle{font-size:52px;line-height:1.02;letter-spacing:-.05em;margin:0}
-:root[data-login-style=a] .fs-login-brandtitle span{color:#8ea4b1}
-:root[data-login-style=a] .fs-login-branddesc{max-width:340px;color:#8ea1ad;font-size:15px;line-height:1.6;margin:20px 0 0}
+:root[data-login-style=a] .fs-login-brandtitle span{color:var(--login-dim)}
+:root[data-login-style=a] .fs-login-branddesc{max-width:340px;color:var(--login-dim);font-size:15px;line-height:1.6;margin:20px 0 0}
 :root[data-login-style=a] .fs-login-lockup,
 :root[data-login-style=b] .fs-login-lockup,
 :root[data-login-style=c] .fs-login-lockup{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
@@ -1111,15 +1119,15 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-login-style=c] .fs-login-lockup span{font-size:14px;letter-spacing:.14em;font-weight:800;color:#dce8ee}
 :root[data-login-style=a] .fs-login-eyebrow,
 :root[data-login-style=b] .fs-login-eyebrow,
-:root[data-login-style=c] .fs-login-eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#5aa9c8;font-weight:800;margin:0 0 18px}
+:root[data-login-style=c] .fs-login-eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--login-accent);font-weight:800;margin:0 0 18px}
 :root[data-login-style=a] .fs-login-meta,
-:root[data-login-style=c] .fs-login-meta{position:relative;z-index:1;color:#637784;font-size:11px;line-height:1.5}
+:root[data-login-style=c] .fs-login-meta{position:relative;z-index:1;color:var(--login-faint);font-size:11px;line-height:1.5}
 :root[data-login-style=a] .fs-login-meta b,
 :root[data-login-style=c] .fs-login-meta b{color:#a7bac5;font-weight:600}
-:root[data-login-style=b] .fs-login-stage{position:relative;width:min(430px,100%);margin:auto;padding:32px 32px 24px;background:#10191f;border:1px solid #24333d;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.38);display:flex;flex-direction:column}
+:root[data-login-style=b] .fs-login-stage{position:relative;width:min(430px,100%);margin:auto;padding:32px 32px 24px;background:var(--login-panel);border:1px solid var(--login-border);border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.38);display:flex;flex-direction:column}
 :root[data-login-style=b] body{display:flex}
-:root[data-login-style=b] body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% -8%,rgba(90,169,200,.17),transparent 53%),radial-gradient(ellipse at 85% 110%,rgba(50,100,120,.12),transparent 45%);pointer-events:none}
-:root[data-login-style=b] body:after{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(130,160,175,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(130,160,175,.055) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent);pointer-events:none}
+:root[data-login-style=b] body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% -8%,color-mix(in srgb,var(--login-accent) 17%,transparent),transparent 53%),radial-gradient(ellipse at 85% 110%,color-mix(in srgb,var(--login-accent) 12%,transparent),transparent 45%);pointer-events:none}
+:root[data-login-style=b] body:after{content:"";position:fixed;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--login-dim) 8%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--login-dim) 8%,transparent) 1px,transparent 1px);background-size:72px 72px;mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent);pointer-events:none}
 :root[data-login-style=b] .fs-login-brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:24px;position:relative;z-index:1}
 :root[data-login-style=b] .fs-login-brand-copy{display:none}
 :root[data-login-style=b] .fs-login-lockup img{width:42px;height:42px;margin-bottom:14px}
@@ -1134,31 +1142,31 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-login-style=b] .fs-login-intro{order:2}
 :root[data-login-style=b] .fs-login-foot{margin-top:25px}
 :root[data-login-style=c] body{overflow:hidden}
-:root[data-login-style=c] .fs-login-stage{position:relative;min-height:100vh;margin:0;max-width:none;padding:40px 7vw;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;background:radial-gradient(ellipse at 24% 52%,rgba(83,164,196,.22),transparent 34%),linear-gradient(135deg,#0b151b 0%,#080e12 55%,#0b1318 100%)}
-:root[data-login-style=c] .fs-login-stage:before{content:"";position:absolute;left:8%;top:50%;width:760px;height:760px;border-radius:50%;transform:translateY(-50%);border:1px solid rgba(91,171,202,.22);box-shadow:0 0 0 92px rgba(91,171,202,.052),0 0 0 190px rgba(91,171,202,.028),0 0 0 310px rgba(91,171,202,.014);pointer-events:none}
-:root[data-login-style=c] .fs-login-stage:after{content:"";position:absolute;left:31%;top:50%;width:920px;height:1px;background:linear-gradient(90deg,transparent,rgba(91,171,202,.3),transparent);transform:rotate(-18deg);pointer-events:none}
+:root[data-login-style=c] .fs-login-stage{position:relative;min-height:100vh;margin:0;max-width:none;padding:40px 7vw;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;background:radial-gradient(ellipse at 24% 52%,rgba(83,164,196,.22),transparent 34%),linear-gradient(135deg,var(--login-bg) 0%,var(--login-bg) 55%,var(--login-panel) 100%)}
+:root[data-login-style=c] .fs-login-stage:before{content:"";position:absolute;left:8%;top:50%;width:760px;height:760px;border-radius:50%;transform:translateY(-50%);border:1px solid color-mix(in srgb,var(--login-accent) 22%,transparent);box-shadow:0 0 0 92px color-mix(in srgb,var(--login-accent) 6%,transparent),0 0 0 190px color-mix(in srgb,var(--login-accent) 3%,transparent),0 0 0 310px color-mix(in srgb,var(--login-accent) 1.5%,transparent);pointer-events:none}
+:root[data-login-style=c] .fs-login-stage:after{content:"";position:absolute;left:31%;top:50%;width:920px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--login-accent) 30%,transparent),transparent);transform:rotate(-18deg);pointer-events:none}
 :root[data-login-style=c] .fs-login-brand{display:flex;position:absolute;left:42px;top:36px;z-index:2;flex-direction:column;align-items:flex-start;gap:0;padding:0;background:none;border:0}
 :root[data-login-style=c] .fs-login-brand-copy .fs-login-brandtitle,
 :root[data-login-style=c] .fs-login-brand-copy .fs-login-branddesc{display:none}
 :root[data-login-style=c] .fs-login-eyebrow{display:none}
 :root[data-login-style=c] .fs-login-meta{position:absolute;left:0;top:calc(100vh - 90px);white-space:nowrap}
-:root[data-login-style=c] .fs-login{margin:0;width:min(390px,100%);position:relative;z-index:1;background:rgba(13,22,27,.84);border:1px solid rgba(63,92,105,.55);border-radius:15px;padding:30px 30px 22px;box-shadow:0 28px 80px rgba(0,0,0,.42)}
+:root[data-login-style=c] .fs-login{margin:0;width:min(390px,100%);position:relative;z-index:1;background:rgba(13,22,27,.84);border:1px solid color-mix(in srgb,var(--login-border) 80%,transparent);border-radius:15px;padding:30px 30px 22px;box-shadow:0 28px 80px rgba(0,0,0,.42)}
 :root[data-login-style=c] .fs-login-host{display:none}
 :root[data-login-style=c] .fs-login-intro{display:block;margin:0 0 25px}
 :root[data-login-style=c] .fs-login-foot{margin-top:23px}
 :root[data-login-style=a] .fs-login-form-eyebrow,
-:root[data-login-style=c] .fs-login-form-eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#5aa9c8;font-weight:800;margin:0 0 9px}
+:root[data-login-style=c] .fs-login-form-eyebrow{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--login-accent);font-weight:800;margin:0 0 9px}
 :root[data-login-style=a] .fs-login-form-title,
 :root[data-login-style=c] .fs-login-form-title{font-size:27px;letter-spacing:-.03em;margin:0}
 :root[data-login-style=a] .fs-login-form-lead,
-:root[data-login-style=c] .fs-login-form-lead{color:#8497a3;font-size:12px;line-height:1.5;margin:7px 0 0}
+:root[data-login-style=c] .fs-login-form-lead{color:var(--login-dim);font-size:12px;line-height:1.5;margin:7px 0 0}
 :root[data-login-style=a] .fs-login-foot,
 :root[data-login-style=b] .fs-login-foot,
-:root[data-login-style=c] .fs-login-foot{padding-top:15px;border-top:1px solid #1d2b33;color:#627581;font-size:10px}
-:root[data-login-style] .fs-login-foot b{color:#9fb2bd;font-weight:600}
+:root[data-login-style=c] .fs-login-foot{padding-top:15px;border-top:1px solid var(--login-border);color:var(--login-faint);font-size:10px}
+:root[data-login-style] .fs-login-foot b{color:var(--login-dim);font-weight:600}
 @media(max-width:900px){
   :root[data-login-style=a] .fs-login-stage{grid-template-columns:1fr}
-  :root[data-login-style=a] .fs-login-brand{min-height:250px;padding:34px 28px;border-right:0;border-bottom:1px solid #1d2a32}
+  :root[data-login-style=a] .fs-login-brand{min-height:250px;padding:34px 28px;border-right:0;border-bottom:1px solid var(--login-border)}
   :root[data-login-style=a] .fs-login-brand:before{left:-500px;top:-100px}
   :root[data-login-style=a] .fs-login-brandtitle{font-size:39px}
   :root[data-login-style=a] .fs-login-branddesc{display:none}
@@ -1172,27 +1180,27 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 }
 
 /* Login variants: keep the dark visual language regardless of the admin theme mode */
-:root[data-login-style] .fs-login-stage{color:#e7eef3;color-scheme:dark}
-:root[data-login-style=a] .fs-login-stage{background:#0a1115}
-:root[data-login-style=b] body{background:#0a1115}
+:root[data-login-style] .fs-login-stage{color:var(--login-text);color-scheme:inherit}
+:root[data-login-style=a] .fs-login-stage{background:var(--login-bg)}
+:root[data-login-style=b] body{background:var(--login-bg)}
 :root[data-login-style=b] .fs-login-meta{display:none}
-:root[data-login-style=b] .fs-login-host{order:0;color:#e7eef3}
+:root[data-login-style=b] .fs-login-host{order:0;color:var(--login-text)}
 :root[data-login-style=b] .fs-login-intro{order:0}
-:root[data-login-style] .fs-login{color:#e7eef3}
-:root[data-login-style] .fs-login .cbi-value-title{color:#93a4af}
-:root[data-login-style] .fs-login .cbi-input-text{background:#0c161b;color:#e7eef3;border:1px solid #2a3942;border-radius:9px;height:45px;padding:0 13px}
-:root[data-login-style] .fs-login .cbi-input-text:focus{border-color:#5aa9c8;box-shadow:0 0 0 3px rgba(90,169,200,.12);outline:none}
-:root[data-login-style] .fs-login .cbi-page-actions input[type=submit]{background:#5aa9c8;color:#071014;border:0;border-radius:9px;height:45px;font-weight:700;width:100%}
-:root[data-login-style] .fs-login .cbi-page-actions input[type=submit]:hover{background:#6cb7d2}
-:root[data-login-style=a] .fs-login-brandtitle{color:#e7eef3}
-:root[data-login-style=a] .fs-login-brandtitle span{color:#8ea4b1}
+:root[data-login-style] .fs-login{color:var(--login-text)}
+:root[data-login-style] .fs-login .cbi-value-title{color:var(--login-dim)}
+:root[data-login-style] .fs-login .cbi-input-text{background:var(--login-field);color:var(--login-text);border:1px solid var(--login-border);border-radius:9px;height:45px;padding:0 13px}
+:root[data-login-style] .fs-login .cbi-input-text:focus{border-color:var(--login-accent);box-shadow:0 0 0 3px rgba(90,169,200,.12);outline:none}
+:root[data-login-style] .fs-login .cbi-page-actions input[type=submit]{background:var(--login-accent);color:var(--login-on-accent);border:0;border-radius:9px;height:45px;font-weight:700;width:100%}
+:root[data-login-style] .fs-login .cbi-page-actions input[type=submit]:hover{background:var(--login-accent-hover)}
+:root[data-login-style=a] .fs-login-brandtitle{color:var(--login-text)}
+:root[data-login-style=a] .fs-login-brandtitle span{color:var(--login-dim)}
 :root[data-login-style=a] .fs-login-meta,
-:root[data-login-style=c] .fs-login-meta{color:#637784}
+:root[data-login-style=c] .fs-login-meta{color:var(--login-faint)}
 :root[data-login-style=c] .fs-login-form-title,
-:root[data-login-style=a] .fs-login-form-title{color:#e7eef3}
+:root[data-login-style=a] .fs-login-form-title{color:var(--login-text)}
 :root[data-login-style=c] .fs-login-form-lead,
-:root[data-login-style=a] .fs-login-form-lead{color:#8497a3}
-:root[data-login-style=b] .fs-login-form-lead{color:#8497a3}
+:root[data-login-style=a] .fs-login-form-lead{color:var(--login-dim)}
+:root[data-login-style=b] .fs-login-form-lead{color:var(--login-dim)}
 :root[data-login-style=b] .fs-login-host{font-size:25px;letter-spacing:-.035em}
 
 /* B: logo + eyebrow, no duplicate wordmark above the hostname title */
