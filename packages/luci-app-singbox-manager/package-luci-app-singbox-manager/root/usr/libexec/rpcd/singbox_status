@@ -87,10 +87,11 @@ install_vtm() {
 
 	json_init
 	json_add_boolean "ok" 0
-	case "$(sed -n 's/^DISTRIB_RELEASE=//p' /etc/openwrt_release 2>/dev/null | tr -d '"')" in
-		25.12.*) ;;
-		*) json_add_string "error" "OpenWrt 25.12 required"; json_dump; return ;;
-	esac
+	if ! grep -q '^DISTRIB_RELEASE=.*25\.12\.' /etc/openwrt_release 2>/dev/null; then
+		json_add_string "error" "OpenWrt 25.12 required"
+		json_dump
+		return
+	fi
 	if ! command -v jq >/dev/null 2>&1; then
 		json_add_string "error" "jq is required"
 		json_dump
