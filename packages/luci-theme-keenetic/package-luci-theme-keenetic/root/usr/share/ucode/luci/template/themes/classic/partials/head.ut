@@ -15,7 +15,7 @@
 	   here would only hide that contract. */
 	let _sd = {};
 	for (let k, l in {
-		layout: [ 'sidebar', 'top' ], darkmode: [ 'auto', 'light', 'dark' ],
+		layout: [ 'sidebar', 'top' ], login_style: [ 'a', 'b', 'c' ], darkmode: [ 'auto', 'light', 'dark' ],
 		palette: [ 'footstrap', 'hicontrast', 'bootstrap', '2020', 'forum' ], wallpaper: [ 'off', 'pattern', 'file' ],
 		pattern_ink: [ 'theme', 'original' ], autocollapse: [ 'on', 'off' ], submenu_open: [ 'hover', 'click' ],
 		density: [ 'compact', 'normal', 'large' ], material: [ 'flat', 'frosted', 'acrylic' ]
@@ -104,7 +104,7 @@
 	data-sb marks the vertical sidebar actually drawn (sidebar layout, not narrow), so its rules carry
 	one short guard. Here it follows the stamp; fitShell() clears it when narrow.
 #}
-<html lang="{{ dispatcher.lang }}" dir="{{ _rtl ? 'rtl' : 'ltr' }}" data-layout="top" data-palette="{{ _sd.palette ?? 'bootstrap' }}">
+<html lang="{{ dispatcher.lang }}" dir="{{ _rtl ? 'rtl' : 'ltr' }}" data-layout="top" data-palette="{{ _sd.palette ?? 'bootstrap' }}" data-login-style="{{ _sd.login_style ?? 'a' }}">
 	<head>
 		<meta charset="utf-8">
 		{#

@@ -5,7 +5,7 @@ Developer: **vitosamintm**.
 
 | Package | Version | Purpose |
 |---|---|---|
-| `luci-theme-keenetic` | 1.1.8 | Keenetic sidebar + Classic top menu themes |
+| `luci-theme-keenetic` | 1.1.11 | Keenetic sidebar + Classic top menu themes |
 | `luci-app-temp-status` | 0.8.1-r3 | Compact Overview temperature widget, RU/EN |
 | `luci-app-singbox-manager` | 1.1.9 | Singbox VTM LuCI status page |
 | `luci-app-adguardhomeVTM` | 1.0.0-r3 | AdGuardHome control page + RPCD API |

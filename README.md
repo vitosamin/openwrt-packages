@@ -5,7 +5,7 @@
 
 | Пакет | Версия | Назначение |
 |---|---|---|
-| `luci-theme-keenetic` | 1.1.8 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
+| `luci-theme-keenetic` | 1.1.11 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
 | `luci-app-singbox-manager` | 1.1.9 | Страница Singbox VTM в LuCI |
 | `luci-app-adguardhomeVTM` | 1.0.0-r3 | Управление AdGuardHome в LuCI + RPCD API |

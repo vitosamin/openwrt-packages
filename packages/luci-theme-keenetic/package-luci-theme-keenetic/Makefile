@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-keenetic
-PKG_VERSION:=1.1.8
+PKG_VERSION:=1.1.11
 PKG_RELEASE:=1
 PKGARCH:=all
 PKG_LICENSE:=MIT

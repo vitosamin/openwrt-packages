@@ -29,6 +29,22 @@
 	the class is the stylesheet's hook: the markup is ours, so the form is named rather than
 	found by a 49-character `:has()` selector repeated 17 times, ~0.8 KB
 #}
+<div class="fs-login-stage">
+<section class="fs-login-brand">
+	<div class="fs-login-lockup">
+		<img src="/luci-static/footstrap/logo.svg" alt="">
+		<span>OPENWRT</span>
+	</div>
+	<div class="fs-login-brand-copy">
+		<div class="fs-login-eyebrow">Keenetic theme · VTM</div>
+		<h2 class="fs-login-brandtitle">Router<br><span>control.</span></h2>
+		<p class="fs-login-branddesc">A calm, dark workspace for the network at home — access, services and devices in one place.</p>
+	</div>
+	<div class="fs-login-meta">
+		<b>{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}</b><br>
+		{{ entityencode(striptags(boardinfo.model ?? 'OpenWrt'), true) }}
+	</div>
+</section>
 <form method="post" class="fs-login">
 	{#
 	 The router's name, above everything else in the card: an admin with three of these open has no
@@ -39,6 +55,11 @@
 	 hears the hostname as a section title.
 	-#}
 	<p class="fs-login-host">{{ entityencode(striptags(boardinfo.hostname ?? 'OpenWrt'), true) }}</p>
+	<div class="fs-login-intro">
+		<p class="fs-login-form-eyebrow">Router access</p>
+		<h2 class="fs-login-form-title">{{ _('Sign in') }}</h2>
+		<p class="fs-login-form-lead">{{ _('Authorization required to manage this router.') }}</p>
+	</div>
 	{#
 	 Two independent alerts: neither variable alone says which dispatcher branch rendered this.
 	 `fuser` is set in both branches, including the OTP step after a correct password; and
@@ -128,7 +149,9 @@
 	<div class="cbi-page-actions">
 		<input type="submit" value="{{ _('Log in') }}" class="btn cbi-button cbi-button-apply" />
 	</div>
+	<div class="fs-login-foot">Keenetic theme by <b>vitosamintm</b></div>
 </form>
+</div>
 
 {%
 	let https_ports = uci.get('uhttpd', 'main', 'listen_https') ?? [];
