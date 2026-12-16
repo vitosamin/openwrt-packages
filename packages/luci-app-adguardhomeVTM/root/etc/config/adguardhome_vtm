@@ -1,0 +1,3 @@
+config adguardhome 'main'
+	option url 'http://127.0.0.1:3000'
+	option username 'admin'

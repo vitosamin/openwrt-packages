@@ -184,7 +184,7 @@ return view.extend({
 				]),
 				E('div', { 'class': 'sb-card sb-wide' }, [
 					E('div', { 'class': 'sb-label' }, _('VTM packages')),
-					E('div', { 'class': 'sb-small' }, _('Installs the Keenetic theme, temperature widget and Singbox VTM. Fan Control (Banana Pi R4) is not installed.')),
+					E('div', { 'class': 'sb-small' }, _('Installs the Keenetic theme, temperature widget, Singbox VTM and AdGuardHome VTM. Fan Control (Banana Pi R4) is not installed.')),
 					E('div', { 'class': 'sb-control-row' }, [
 						E('button', { 'class': 'btn cbi-button cbi-button-action', 'type': 'button', 'data-action': 'install-vtm' }, _('Install all'))
 					])

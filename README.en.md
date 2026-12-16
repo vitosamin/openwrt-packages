@@ -7,7 +7,8 @@ Developer: **vitosamintm**.
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.8 | Keenetic sidebar + Classic top menu themes |
 | `luci-app-temp-status` | 0.8.1-r3 | Compact Overview temperature widget, RU/EN |
-| `luci-app-singbox-manager` | 1.1.8 | Singbox VTM LuCI status page |
+| `luci-app-singbox-manager` | 1.1.9 | Singbox VTM LuCI status page |
+| `luci-app-adguardhomeVTM` | 1.0.0-r2 | AdGuardHome control page + RPCD API |
 | `luci-app-br4fan` | 1.0.2 | Fan Control, **Banana Pi BPI-R4 only** |
 
 ## Install
@@ -19,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/vitosamin/openwrt-packages/main/ins
 ```
 
 The script downloads APKs from the latest release, verifies SHA256, and installs
-the theme, temperature widget and Singbox VTM. It deliberately does **not**
+the theme, temperature widget, Singbox VTM and AdGuardHome VTM. It deliberately does **not**
 install Fan Control. For BPI-R4:
 
 ```sh
@@ -38,6 +39,8 @@ apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
 
 - Theme: **System → System → Language and Style → Design**.
 - Singbox VTM: **Services → Singbox VTM**.
+- AdGuardHome VTM: **Services → AdGuardHome VTM**; enter the URL
+  (`http://127.0.0.1:3000`), username and AdGuardHome admin password on first use.
 - Temperature appears on **Overview**.
 - Fan Control is under **Fan Control** in LuCI (BPI-R4 only).
 

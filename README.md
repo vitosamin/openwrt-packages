@@ -7,7 +7,8 @@
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.8 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
-| `luci-app-singbox-manager` | 1.1.8 | Страница Singbox VTM в LuCI |
+| `luci-app-singbox-manager` | 1.1.9 | Страница Singbox VTM в LuCI |
+| `luci-app-adguardhomeVTM` | 1.0.0-r2 | Управление AdGuardHome в LuCI + RPCD API |
 | `luci-app-br4fan` | 1.0.2 | Fan Control **только для Banana Pi BPI-R4** |
 
 ## Установка
@@ -19,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/vitosamin/openwrt-packages/main/ins
 ```
 
 Скрипт скачивает APK из последнего релиза, проверяет SHA256 и ставит тему,
-температурный виджет и Singbox VTM. **Fan Control он не ставит** — он только для
+температурный виджет, Singbox VTM и AdGuardHome VTM. **Fan Control он не ставит** — он только для
 BPI-R4, если нужен:
 
 ```sh
@@ -38,6 +39,8 @@ apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
 
 - Тема: **System → System → Language and Style → Design**, выбрать Keenetic или Classic.
 - Singbox VTM: **Services → Singbox VTM**.
+- AdGuardHome VTM: **Services → AdGuardHome VTM**; при первом входе указать URL
+  (`http://127.0.0.1:3000`), логин и пароль администратора AdGuardHome.
 - Температура: появится автоматически в **Overview**.
 - Fan Control: **Fan Control** в LuCI; только BPI-R4.
 

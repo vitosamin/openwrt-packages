@@ -1,0 +1,248 @@
+#!/bin/sh
+. /usr/share/libubox/jshn.sh
+
+CFG=adguardhome_vtm
+SEC=main
+
+err() {
+	json_init
+	json_add_boolean ok 0
+	json_add_string error "$1"
+	json_dump
+}
+
+agh_url() {
+	local u
+	u=$(uci -q get "$CFG.$SEC.url" 2>/dev/null)
+	[ -n "$u" ] || u="http://127.0.0.1:3000"
+	u="${u%/}"
+	case "$u" in
+		http://*|https://*) ;;
+		*) u="http://$u" ;;
+	esac
+	printf '%s' "$u"
+}
+
+agh_curl() {
+	local method="$1" path="$2" body="$3" out="$4" user pass code
+	user=$(uci -q get "$CFG.$SEC.username" 2>/dev/null)
+	pass=$(uci -q get "$CFG.$SEC.password" 2>/dev/null)
+	set -- -sS -m 12 -o "$out" -w '%{http_code}'
+	if [ -n "$user" ] || [ -n "$pass" ]; then
+		set -- "$@" -u "$user:$pass"
+	fi
+	if [ "$method" = "POST" ]; then
+		set -- "$@" -H 'Content-Type: application/json' -X POST --data-binary "$body"
+	fi
+	code=$(curl "$@" "$(agh_url)$path" 2>/dev/null)
+	printf '%s' "$code"
+}
+
+get_json() {
+	local tmp code
+	tmp=$(mktemp 2>/dev/null) || { err "cannot create temp file"; return; }
+	code=$(agh_curl GET "$1" "" "$tmp")
+	if [ "$code" = "200" ] && jq -e . "$tmp" >/dev/null 2>&1; then
+		cat "$tmp"
+	else
+		if [ "$code" = "401" ]; then
+			err "AdGuardHome: authentication failed"
+		elif [ "$code" = "000" ]; then
+			err "AdGuardHome: connection failed"
+		else
+			err "AdGuardHome: HTTP $code"
+		fi
+	fi
+	rm -f "$tmp"
+}
+
+post_action() {
+	local tmp code
+	tmp=$(mktemp 2>/dev/null) || { err "cannot create temp file"; return; }
+	code=$(agh_curl POST "$1" "$2" "$tmp")
+	if [ "$code" = "200" ]; then
+		json_init
+		json_add_boolean ok 1
+		json_dump
+	else
+		if [ "$code" = "401" ]; then
+			err "AdGuardHome: authentication failed"
+		elif [ "$code" = "000" ]; then
+			err "AdGuardHome: connection failed"
+		else
+			err "AdGuardHome: HTTP $code"
+		fi
+	fi
+	rm -f "$tmp"
+}
+
+get_config() {
+	local url user pass
+	url=$(uci -q get "$CFG.$SEC.url" 2>/dev/null)
+	[ -n "$url" ] || url="http://127.0.0.1:3000"
+	user=$(uci -q get "$CFG.$SEC.username" 2>/dev/null)
+	pass=$(uci -q get "$CFG.$SEC.password" 2>/dev/null)
+	json_init
+	json_add_boolean ok 1
+	json_add_string url "$url"
+	json_add_string username "$user"
+	if [ -n "$pass" ]; then json_add_boolean has_password 1; else json_add_boolean has_password 0; fi
+	json_dump
+}
+
+save_config() {
+	local input url user pass
+	input=$(cat)
+	url=$(printf '%s' "$input" | jq -r '.url // empty' 2>/dev/null)
+	user=$(printf '%s' "$input" | jq -r '.username // empty' 2>/dev/null)
+	pass=$(printf '%s' "$input" | jq -r '.password // empty' 2>/dev/null)
+	[ -n "$url" ] || url=$(uci -q get "$CFG.$SEC.url" 2>/dev/null)
+	case "$url" in
+		http://*|https://*) ;;
+		*) url="http://$url" ;;
+	esac
+	url="${url%/}"
+	[ -n "$url" ] || { err "URL is required"; return; }
+	if [ -z "$user" ]; then user=$(uci -q get "$CFG.$SEC.username" 2>/dev/null); fi
+	[ -n "$pass" ] || pass=$(uci -q get "$CFG.$SEC.password" 2>/dev/null)
+	uci set "$CFG.$SEC.url=$url"
+	uci set "$CFG.$SEC.username=$user"
+	uci set "$CFG.$SEC.password=$pass"
+	uci commit "$CFG"
+	chmod 600 /etc/config/adguardhome_vtm 2>/dev/null
+	json_init
+	json_add_boolean ok 1
+	json_dump
+}
+
+rewrites() {
+	local tmp code
+	tmp=$(mktemp 2>/dev/null) || { err "cannot create temp file"; return; }
+	code=$(agh_curl GET "/control/rewrite/list" "" "$tmp")
+	if [ "$code" = "200" ] && jq -e . "$tmp" >/dev/null 2>&1; then
+		jq -c '{ok:true,rewrites:.}' "$tmp"
+	else
+		if [ "$code" = "401" ]; then err "AdGuardHome: authentication failed"; else err "AdGuardHome: HTTP $code"; fi
+	fi
+	rm -f "$tmp"
+}
+
+querylog() {
+	local input limit
+	input=$(cat)
+	limit=$(printf '%s' "$input" | jq -r '.limit // 20' 2>/dev/null)
+	case "$limit" in ''|*[!0-9]*) limit=20 ;; esac
+	[ "$limit" -lt 1 ] && limit=20
+	[ "$limit" -gt 200 ] && limit=200
+	get_json "/control/querylog?limit=$limit"
+}
+
+set_protection() {
+	local input enabled
+	input=$(cat)
+	enabled=$(printf '%s' "$input" | jq -r '.enabled // empty' 2>/dev/null)
+	[ "$enabled" = "true" ] || [ "$enabled" = "false" ] || { err "enabled is required"; return; }
+	post_action "/control/protection" "$(jq -cn --argjson e "$enabled" '{enabled:$e}')"
+}
+
+set_filtering() {
+	local input enabled interval
+	input=$(cat)
+	enabled=$(printf '%s' "$input" | jq -r '.enabled // empty' 2>/dev/null)
+	interval=$(printf '%s' "$input" | jq -r '.interval // 24' 2>/dev/null)
+	[ "$enabled" = "true" ] || [ "$enabled" = "false" ] || { err "enabled is required"; return; }
+	case "$interval" in ''|*[!0-9]*) interval=24 ;; esac
+	post_action "/control/filtering/config" "$(jq -cn --argjson e "$enabled" --argjson i "$interval" '{enabled:$e,interval:$i}')"
+}
+
+set_url() {
+	local input url name enabled
+	input=$(cat)
+	url=$(printf '%s' "$input" | jq -r '.url // empty' 2>/dev/null)
+	name=$(printf '%s' "$input" | jq -r '.name // empty' 2>/dev/null)
+	enabled=$(printf '%s' "$input" | jq -r '.enabled // empty' 2>/dev/null)
+	[ -n "$url" ] || { err "url is required"; return; }
+	[ "$enabled" = "true" ] || [ "$enabled" = "false" ] || { err "enabled is required"; return; }
+	post_action "/control/filtering/set_url" "$(jq -cn --arg u "$url" --arg n "$name" --argjson e "$enabled" '{url:$u,whitelist:false,data:{name:$n,url:$u,enabled:$e}}')"
+}
+
+modify_rules() {
+	local mode="$1" input rule tmp code rules new
+	input=$(cat)
+	rule=$(printf '%s' "$input" | jq -r '.rule // empty' 2>/dev/null)
+	[ -n "$rule" ] || { err "rule is required"; return; }
+	tmp=$(mktemp 2>/dev/null) || { err "cannot create temp file"; return; }
+	code=$(agh_curl GET "/control/filtering/status" "" "$tmp")
+	if [ "$code" != "200" ] || ! jq -e . "$tmp" >/dev/null 2>&1; then
+		rm -f "$tmp"
+		err "AdGuardHome: cannot read rules (HTTP $code)"
+		return
+	fi
+	rules=$(jq -c '.user_rules // []' "$tmp")
+	if [ "$mode" = "add" ]; then
+		new=$(printf '%s' "$rules" | jq -c --arg r "$rule" 'if index($r) then . else . + [$r] end')
+	else
+		new=$(printf '%s' "$rules" | jq -c --arg r "$rule" 'map(select(. != $r))')
+	fi
+	rm -f "$tmp"
+	post_action "/control/filtering/set_rules" "$(jq -cn --argjson r "$new" '{rules:$r}')"
+}
+
+add_rule() { modify_rules add; }
+del_rule() { modify_rules del; }
+
+modify_rewrite() {
+	local mode="$1" input domain answer
+	input=$(cat)
+	domain=$(printf '%s' "$input" | jq -r '.domain // empty' 2>/dev/null)
+	answer=$(printf '%s' "$input" | jq -r '.answer // empty' 2>/dev/null)
+	[ -n "$domain" ] || { err "domain is required"; return; }
+	[ -n "$answer" ] || { err "answer is required"; return; }
+	if [ "$mode" = "add" ]; then
+		post_action "/control/rewrite/add" "$(jq -cn --arg d "$domain" --arg a "$answer" '{domain:$d,answer:$a}')"
+	else
+		post_action "/control/rewrite/delete" "$(jq -cn --arg d "$domain" --arg a "$answer" '{domain:$d,answer:$a}')"
+	fi
+}
+add_rewrite() { modify_rewrite add; }
+del_rewrite() { modify_rewrite del; }
+
+clear_querylog() { post_action "/control/querylog_clear" '{}'; }
+
+restart_service() {
+	if [ -x /etc/init.d/adguardhome ]; then
+		/etc/init.d/adguardhome restart >/dev/null 2>&1
+		json_init
+		json_add_boolean ok 1
+		json_dump
+	else
+		err "adguardhome init script not found"
+	fi
+}
+
+case "$1" in
+	list)
+		echo '{"status":{},"stats":{},"filters":{},"querylog":{},"clients":{},"rewrites":{},"get_config":{},"save_config":{},"set_protection":{},"set_filtering":{},"set_url":{},"add_rule":{},"del_rule":{},"add_rewrite":{},"del_rewrite":{},"clear_querylog":{},"restart":{}}'
+		;;
+	call)
+		case "$2" in
+			status) get_json "/control/status" ;;
+			stats) get_json "/control/stats" ;;
+			filters) get_json "/control/filtering/status" ;;
+			querylog) querylog "$(cat)" ;;
+			clients) get_json "/control/clients" ;;
+			rewrites) rewrites ;;
+			get_config) get_config ;;
+			save_config) save_config "$(cat)" ;;
+			set_protection) set_protection "$(cat)" ;;
+			set_filtering) set_filtering "$(cat)" ;;
+			set_url) set_url "$(cat)" ;;
+			add_rule) add_rule "$(cat)" ;;
+			del_rule) del_rule "$(cat)" ;;
+			add_rewrite) add_rewrite "$(cat)" ;;
+			del_rewrite) del_rewrite "$(cat)" ;;
+			clear_querylog) clear_querylog ;;
+			restart) restart_service ;;
+		esac
+		;;
+esac
