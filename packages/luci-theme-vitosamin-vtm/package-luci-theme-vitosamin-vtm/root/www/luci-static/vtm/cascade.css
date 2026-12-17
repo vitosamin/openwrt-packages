@@ -1255,3 +1255,5 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-vtm] .vtm-sb-foot{margin-inline:0}
 /* VTM: wider sidebar so all menu labels fit without truncation */
 :root[data-vtm]{--fs-sidebar-w:calc(16rem*var(--fs-density-box))}
+
+.vtm-loading{display:grid;place-items:center;min-height:40vh}
