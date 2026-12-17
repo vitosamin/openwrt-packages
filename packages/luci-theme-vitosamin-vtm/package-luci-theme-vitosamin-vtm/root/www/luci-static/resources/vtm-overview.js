@@ -18,7 +18,7 @@ var css = [
 	'.vtm-dash-head h1{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700}',
 	'.vtm-dash-head p{margin:5px 0 0;color:var(--fs-dim);font-size:11px}',
 	'.vtm-dash-head .meta{margin-left:auto;display:flex;gap:8px;align-items:center}',
-	'.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
+	'.vtm-stock{margin-top:18px;display:grid;gap:12px}.vtm-stock .cbi-section{min-width:0}.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
 	'.vtm-card{background:var(--fs-panel,var(--fs-panel-base,#1e242c));border:1px solid var(--fs-border,var(--fs-border-base,#323b46));border-radius:12px;padding:17px 18px;min-width:0;height:100%}',
 	'.vtm-span8{grid-column:span 8}.vtm-span6{grid-column:span 6}.vtm-span4{grid-column:span 4}.vtm-span12{grid-column:span 12}',
 	'.vtm-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}',
@@ -132,7 +132,8 @@ return baseclass.extend({
 			E('div', { 'class': 'meta' }, [ E('span', { 'class': 'vtm-tag' }, [ E('span', { 'class': 'vtm-dot' }), _('live') ]) ])
 		]);
 		var grid = E('div', { 'class': 'vtm-grid' });
-		root.appendChild(head); root.appendChild(grid);
+		var stockHost = E('div', { 'class': 'vtm-stock' });
+		root.appendChild(head); root.appendChild(grid); root.appendChild(stockHost);
 		var mo = new MutationObserver(function(){ if (!host.querySelector('.vtm-dash')) self.wire(); });
 		mo.observe(host, { childList: true });
 
@@ -230,6 +231,30 @@ return baseclass.extend({
 			else if (portsCard) { portsCard.classList.add('vtm-span4'); gridItems.push(portsCard); }
 			else { clientsCard.classList.remove('vtm-span8'); clientsCard.classList.add('vtm-span12'); }
 			gridItems.forEach(function(card) { grid.appendChild(card); });
+
+			// Ниже компактного VTM-обзора — подробные штатные секции LuCI
+			// (System, Memory, Storage, Network, DHCP, MultiWAN). Штатный
+			// шаблон при этом не грузится: секции встраиваются в наш view.
+			// OpenWrt 25.12 removed legacy L.itemlist, still used by stock Network include.
+			if (window.L && !window.L.itemlist) {
+				window.L.itemlist = function(node, items) {
+					var wrap = node || E('span');
+					var table = E('table', { 'class': 'table' });
+					for (var i = 0; i < items.length; i += 2) table.appendChild(E('tr', [ E('td', { 'class': 'td left' }, items[i] == null ? '' : items[i]), E('td', { 'class': 'td right' }, items[i+1] == null ? '' : items[i+1]) ]));
+					wrap.appendChild(table);
+					return wrap;
+				};
+				if (window.ui && !window.ui.itemlist) window.ui.itemlist = window.L.itemlist;
+			}
+			L.require('view.status.index').then(function(inst) {
+				return inst.load().then(function(includes) {
+					var skip = { 'temperature': 1, 'port status': 1, 'wireless': 1, 'dsl': 1, 'network': 1 };
+					includes = (includes || []).filter(function(inc) {
+						return !skip[String(inc.title || '').toLowerCase()];
+					});
+					return inst.render(includes);
+				});
+			}).then(function(node) { if (node) stockHost.appendChild(node); }).catch(function(e) { console.error('vtm: detail sections failed', e); });
 		});
 	}
 });
