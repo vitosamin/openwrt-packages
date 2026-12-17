@@ -10,7 +10,7 @@
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
 | `luci-app-singbox-manager` | 1.1.11 | Страница Singbox VTM в LuCI |
 | `luci-app-adguardhomeVTM` | 1.0.0-r6 | Управление AdGuardHome в LuCI + вкладки и графики |
-| `luci-app-br4fan` | 1.0.5 | Fan Control **только для Banana Pi BPI-R4** |
+| `luci-app-br4fan` | 1.0.6 | Fan Control **только для Banana Pi BPI-R4** |
 
 ## Установка
 
