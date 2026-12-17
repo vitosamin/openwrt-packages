@@ -1,0 +1,29 @@
+#!/bin/sh
+. /usr/share/libubox/jshn.sh
+
+case "$1" in
+list)
+	echo '{"traffic":{},"cpu":{},"dns":{}}'
+	;;
+call)
+	case "$2" in
+	traffic)
+		json_init
+		json_add_string tsv "$(cat /var/lib/vtm/traffic.tsv 2>/dev/null)"
+		json_dump
+		;;
+	cpu)
+		cpu=$(top -b -n1 2>/dev/null | awk '/^CPU:/ { for (i=1;i<=NF;i++) if ($i == "idle") { gsub("%","",$(i-1)); v=100-$(i-1); if (v<0) v=0; if (v>100) v=100; print v; exit } }')
+		json_init
+		json_add_int cpu "${cpu:-0}"
+		json_dump
+		;;
+	dns)
+		dns=$(awk '/^nameserver/ { printf "%s ", $2 }' /tmp/resolv.conf 2>/dev/null)
+		json_init
+		json_add_string dns "$dns"
+		json_dump
+		;;
+	esac
+	;;
+esac

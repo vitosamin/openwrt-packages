@@ -1,0 +1,74 @@
+{#
+ Footer body. One layout template and one client menu renderer: sidebar and top bar are the same
+ markup, morphed by :root[data-layout].
+ Licensed to the public under the Apache License 2.0.
+-#}
+		{% if (!blank_page): %}
+				</div>{# /.fs-content #}
+
+				{#
+					role="contentinfo" is explicit because a <footer> gets it implicitly only under <body>,
+					and this one stays inside <main> so both layouts order it within the flex column.
+					The version strings are entityencode()d: an unescaped `&` in a distname would break
+					the markup.
+				#}
+				<footer class="fs-footer" role="contentinfo">
+					<span>
+						Powered by
+						<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+							{{ entityencode(version.luciname, true) }} ({{ entityencode(version.luciversion, true) }})</a>
+						/
+						<a href="{{ entityencode(version.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
+							{{ entityencode(version.distname, true) }} {{ entityencode(version.distversion, true) }} ({{ entityencode(version.distrevision, true) }})</a>
+						{% if (lua_active): %}
+							/ {{ _('Lua compatibility mode active') }}
+						{% endif %}
+					</span>
+					<span class="fs-credit"> · Vitosamin VTM theme by vitosamintm</span>
+				</footer>
+			</main>{# /.fs-main #}
+		</div>{# /.fs-shell #}
+		<script>L.require('menu-vtm');L.require('fs-select')</script>
+		<script>
+		(function(){
+			function up(s){s=Number(s)||0;var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'ч ':'')+m+'м';}
+			function tick(){fetch('/luci-static/vtm/status.json?t='+Date.now()).then(function(r){return r.json();}).then(function(s){
+				var d=document.querySelector('[data-k="vtm-wan-dot"]'), f=document.querySelector('[data-k="vtm-foot-dot"]');
+				var on=!!s.wan; [d,f].forEach(function(x){if(x){x.className='vtm-dot'+(on?'':' bad');}});
+				var w=document.querySelector('[data-k="vtm-wan"]'); if(w)w.textContent=on?'WAN online':'WAN offline';
+				var fw=document.querySelector('[data-k="vtm-foot-wan"]'); if(fw)fw.textContent=on?'WAN online':'WAN offline';
+				var c=document.querySelector('[data-k="vtm-cpu"]'); if(c)c.textContent=(Number(s.cpu)||0)+'%';
+				var u=document.querySelector('[data-k="vtm-uptime"]'); if(u)u.textContent=up(s.uptime);
+			}).catch(function(){});}
+			tick(); setInterval(tick,30000);
+		})();
+		</script>
+
+		{% endif %}
+		<script>
+		(function(){
+			var icons={
+				'overview':'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+				'routing':'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8 16 16 8M8 18h7.5M18 8.5V16"/>',
+				'firewall':'<path d="M12 3 4 7v5c0 5 3.4 8 8 9 4.6-1 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/>',
+				'wireguard':'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+				'system':'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
+				'services':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+				'network':'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.7 3 13.3 0 17M12 3.5c-3 3.7-3 13.3 0 17"/>'
+			};
+			function icon(name){name=(name||'').toLowerCase();for(var k in icons)if(name.indexOf(k)>=0)return icons[k];return '<circle cx="12" cy="12" r="3"/>';}
+			function dec(){
+				document.querySelectorAll('#topmenu li ul a').forEach(function(a){
+					if(a.querySelector('.vtm-subico'))return;
+					var s=document.createElement('span');s.className='vtm-subico';s.setAttribute('aria-hidden','true');
+					s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+icon(a.textContent)+'</svg>';
+					a.insertBefore(s,a.firstChild);
+				});
+			}
+			setTimeout(dec,400); setTimeout(dec,1200);
+			var menu=document.getElementById('topmenu');
+			if(menu)new MutationObserver(dec).observe(menu,{childList:true,subtree:true});
+		})();
+		</script>
+	</body>
+</html>

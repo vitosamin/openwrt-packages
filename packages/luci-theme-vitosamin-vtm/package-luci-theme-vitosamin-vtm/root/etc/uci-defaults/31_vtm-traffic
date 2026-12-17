@@ -1,0 +1,4 @@
+#!/bin/sh
+/etc/init.d/vtm-traffic enable 2>/dev/null || true
+/etc/init.d/vtm-traffic start 2>/dev/null || true
+exit 0

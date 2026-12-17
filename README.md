@@ -6,9 +6,10 @@
 | Пакет | Версия | Назначение |
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.12 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
+| `luci-theme-vitosamin-vtm` | 1.1.7 | Новая тема Vitosamin VTM (требует Keenetic; старый Keenetic остаётся) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
 | `luci-app-singbox-manager` | 1.1.9 | Страница Singbox VTM в LuCI |
-| `luci-app-adguardhomeVTM` | 1.0.0-r3 | Управление AdGuardHome в LuCI + RPCD API |
+| `luci-app-adguardhomeVTM` | 1.0.0-r4 | Управление AdGuardHome в LuCI + вкладки и графики |
 | `luci-app-br4fan` | 1.0.2 | Fan Control **только для Banana Pi BPI-R4** |
 
 ## Установка
@@ -37,7 +38,7 @@ apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
 
 ## После установки
 
-- Тема: **System → System → Language and Style → Design**, выбрать Keenetic или Classic.
+- Тема: **System → System → Language and Style → Design**, выбрать Keenetic, Classic или Vitosamin VTM.
 - Singbox VTM: **Services → Singbox VTM**.
 - AdGuardHome VTM: **Services → AdGuardHome VTM**; при первом входе указать URL
   (`http://127.0.0.1:3000`), логин и пароль администратора AdGuardHome.
@@ -49,6 +50,7 @@ apk add --allow-untrusted /tmp/luci-theme-keenetic.apk
 ```sh
 uci set luci.themes.Keenetic='/luci-static/footstrap'
 uci set luci.themes.Classic='/luci-static/classic'
+uci set luci.themes.VitosaminVTM='/luci-static/vtm'
 uci set luci.main.mediaurlbase='/luci-static/footstrap'
 uci commit luci
 ```

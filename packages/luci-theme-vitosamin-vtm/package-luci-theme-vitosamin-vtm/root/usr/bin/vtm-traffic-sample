@@ -1,0 +1,27 @@
+#!/bin/sh
+# Vitosamin VTM dashboard collector: 24h WAN traffic, CPU and DNS.
+FILE=/var/lib/vtm/traffic.tsv
+OUT=/www/luci-static/vtm/status.json
+mkdir -p /var/lib/vtm /www/luci-static/vtm
+while :; do
+	now=$(date +%s)
+	rx=0; tx=0
+	for dev in pppoe-wan pppoe-wan2; do
+		if [ -r "/sys/class/net/$dev/statistics/rx_bytes" ]; then
+			rx=$((rx + $(cat "/sys/class/net/$dev/statistics/rx_bytes")))
+			tx=$((tx + $(cat "/sys/class/net/$dev/statistics/tx_bytes")))
+		fi
+	done
+	printf '%s %s %s\n' "$now" "$rx" "$tx" >> "$FILE"
+	if [ "$(wc -l < "$FILE" 2>/dev/null || echo 0)" -gt 1440 ]; then
+		tail -n 1440 "$FILE" > "$FILE.tmp" 2>/dev/null && mv "$FILE.tmp" "$FILE"
+	fi
+	cpu=$(top -b -n1 2>/dev/null | awk '/^CPU:/ { for (i=1;i<=NF;i++) if ($i == "idle") { gsub("%","",$(i-1)); v=100-$(i-1); if (v<0) v=0; if (v>100) v=100; print v; exit } }')
+	wan=0
+	ip route show default 2>/dev/null | grep -q 'pppoe-wan' && wan=1
+	up=$(cut -d' ' -f1 /proc/uptime 2>/dev/null)
+	dns=$(awk '/^nameserver/ { printf "%s ", $2 }' /tmp/resolv.conf 2>/dev/null)
+	tsv=$(cat "$FILE" 2>/dev/null)
+	jq -n --arg tsv "$tsv" --arg dns "$dns" --argjson cpu "${cpu:-0}" --argjson wan "${wan:-0}" --argjson uptime "${up:-0}" '{tsv:$tsv,cpu:$cpu,dns:$dns,wan:$wan,uptime:$uptime}' > "$OUT.tmp" 2>/dev/null && mv "$OUT.tmp" "$OUT"
+	sleep 60
+done

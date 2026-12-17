@@ -1,0 +1,6 @@
+#!/bin/sh
+# Register the Vitosamin VTM theme without changing the active theme.
+# Keenetic remains available in System -> Design; the user selects VTM explicitly.
+uci -q get luci.themes.VitosaminVTM >/dev/null || uci set luci.themes.VitosaminVTM='/luci-static/vtm'
+uci commit luci
+exit 0

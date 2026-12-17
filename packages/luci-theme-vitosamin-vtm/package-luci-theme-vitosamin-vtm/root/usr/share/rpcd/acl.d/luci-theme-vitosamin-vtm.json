@@ -1,0 +1,8 @@
+{
+	"luci-theme-vitosamin-vtm": {
+		"description": "Vitosamin VTM dashboard",
+		"ubus": {
+			"vtm_dashboard": [ "traffic", "cpu", "dns" ]
+		}
+	}
+}

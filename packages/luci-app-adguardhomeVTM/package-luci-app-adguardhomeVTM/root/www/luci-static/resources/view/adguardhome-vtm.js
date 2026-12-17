@@ -21,34 +21,39 @@ var callClearQuerylog = rpc.declare({ object: 'adguardhome_vtm', method: 'clear_
 var callRestart = rpc.declare({ object: 'adguardhome_vtm', method: 'restart', expect: { '': {} } });
 
 var css = [
-	'.ah-page{max-width:1180px;margin:0 auto;padding:16px}',
+	'.ah-page{max-width:1280px;margin:0 auto;padding:16px}',
 	'.ah-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}',
-	'.ah-title{margin:0;font-size:22px;letter-spacing:-.02em}',
+	'.ah-title{margin:0;font-size:24px;letter-spacing:-.03em}',
 	'.ah-sub{margin:4px 0 0;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));font-size:12px}',
 	'.ah-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}',
+	'.ah-tabs{display:flex;gap:4px;border-bottom:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));margin-bottom:16px}',
+	'.ah-tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));padding:9px 12px;font-size:12px;font-weight:600;cursor:pointer}',
+	'.ah-tab:hover{color:var(--fs-text,var(--text-color-high,#d8d8d8))}',
+	'.ah-tab.on{color:var(--fs-text,var(--text-color-high,#d8d8d8));border-bottom-color:var(--fs-accent,#3ddc97)}',
+	'.ah-panel[hidden],.ah-tabs[hidden]{display:none!important}',
 	'.ah-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:12px}',
 	'.ah-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}',
-	'.ah-card{background:var(--fs-bg,var(--background-color-high,#1f1f1f));border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));border-radius:12px;padding:14px}',
+	'.ah-card{background:var(--fs-panel,var(--fs-bg,var(--background-color-high,#1f1f1f)));border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));border-radius:12px;padding:14px}',
 	'.ah-wide{grid-column:1/-1}',
 	'.ah-label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));font-weight:700}',
 	'.ah-card-title{font-size:14px;font-weight:700;margin:0 0 10px}',
-	'.ah-value{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}',
+	'.ah-value{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px;font-family:var(--fs-font-mono,ui-monospace,monospace)}',
 	'.ah-small{font-size:12px;color:var(--fs-dim,var(--text-color-medium,#8c8c8c))}',
 	'.ah-note{display:flex;gap:8px;align-items:center;border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:12px}',
-	'.ah-note-err{border-color:rgba(230,80,80,.55);color:#e07070}',
+	'.ah-note-err{border-color:rgba(230,80,80,.55);color:var(--fs-danger,#e07070)}',
 	'.ah-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700}',
-	'.ah-badge-on{background:rgba(70,190,120,.14);color:#6dce96}',
-	'.ah-badge-off{background:rgba(230,80,80,.14);color:#e07070}',
+	'.ah-badge-on{background:color-mix(in srgb,var(--fs-good,#3ddc97) 14%,transparent);color:var(--fs-good,#6dce96)}',
+	'.ah-badge-off{background:color-mix(in srgb,var(--fs-danger,#e07070) 14%,transparent);color:var(--fs-danger,#e07070)}',
 	'.ah-dot{width:7px;height:7px;border-radius:50%;background:currentColor}',
 	'.ah-row{display:flex;gap:8px;align-items:center}',
 	'.ah-row-between{justify-content:space-between}',
 	'.ah-input,select.ah-input{background:var(--fs-bg,var(--background-color-high,#1f1f1f));color:var(--fs-text,var(--text-color-high,#d8d8d8));border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));border-radius:8px;padding:7px 9px;font-size:12px;min-width:0;flex:1}',
 	'.ah-input:focus{outline:2px solid var(--fs-accent,#5aa9e6);outline-offset:1px}',
-	'.ah-btn{border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));background:var(--fs-bg-2,var(--background-color-medium,#272727));color:var(--fs-text,var(--text-color-high,#d8d8d8));border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}',
+	'.ah-btn{border:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));background:var(--fs-panel2,var(--background-color-medium,#272727));color:var(--fs-text,var(--text-color-high,#d8d8d8));border-radius:8px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}',
 	'.ah-btn:hover{border-color:var(--fs-accent,#5aa9e6)}',
 	'.ah-btn:disabled{opacity:.45;cursor:default}',
-	'.ah-btn-primary{background:var(--fs-accent,#5aa9e6);border-color:var(--fs-accent,#5aa9e6);color:#08121a}',
-	'.ah-btn-danger{color:#e07070}',
+	'.ah-btn-primary{background:var(--fs-accent,#5aa9e6);border-color:var(--fs-accent,#5aa9e6);color:var(--fs-on-accent,#08121a)}',
+	'.ah-btn-danger{color:var(--fs-danger,#e07070)}',
 	'.ah-link{color:var(--fs-accent,#5aa9e6);text-decoration:none}',
 	'.ah-list{display:flex;flex-direction:column;gap:2px}',
 	'.ah-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--fs-border-soft,var(--border-color-low,#2e2e2e))}',
@@ -64,12 +69,29 @@ var css = [
 	'.ah-field label{font-size:11px;color:var(--fs-dim,var(--text-color-medium,#8c8c8c))}',
 	'.ah-hidden{display:none!important}',
 	'.ah-empty{font-size:12px;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));padding:6px 0}',
+	'.ah-switch{width:30px;height:17px;padding:0;border-radius:99px;border:0;background:var(--fs-border,#39454f);position:relative;cursor:pointer;flex:0 0 auto}',
+	'.ah-switch:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#aebbc8;top:2px;left:2px;transition:transform .15s ease-out}',
+	'.ah-switch.on{background:var(--fs-accent,#3ddc97)}',
+	'.ah-switch.on:after{background:var(--fs-on-accent,#0c2d20);transform:translateX(13px)}',
+	'.ah-chart{width:100%;height:150px;display:block;margin-top:6px}',
+	'.ah-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
+	'.ah-top-col h4{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));margin:0 0 6px;font-weight:700}',
+	'.ah-top-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:12px}',
+	'.ah-top-row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+	'.ah-top-row b{font-family:var(--fs-font-mono,ui-monospace,monospace);font-size:11px;font-weight:500;color:var(--fs-dim,var(--text-color-medium,#8c8c8c))}',
+	'.ah-top-row .bar{grid-column:1/-1;height:3px;border-radius:99px;background:var(--fs-track,#2b343e);overflow:hidden;margin-top:-2px}',
+	'.ah-top-row .bar i{display:block;height:100%;background:var(--fs-accent,#3ddc97);border-radius:99px}',
 	'.ah-query{display:grid;grid-template-columns:64px 1fr 1.6fr 90px;gap:8px;align-items:center;padding:6px 0;font-size:12px}',
 	'.ah-query span{overflow-wrap:anywhere}',
-	'.ah-blocked{color:#e07070}',
+	'.ah-query-head{color:var(--fs-dim,var(--text-color-medium,#8c8c8c));font-size:11px;border-bottom:1px solid var(--fs-border,var(--border-color-medium,#3a3a3a));padding-bottom:6px}',
+	'.ah-query-row{border-bottom:1px solid var(--fs-border-soft,var(--border-color-low,#2e2e2e))}',
+	'.ah-query-row:last-child{border-bottom:0}',
+	'.ah-blocked{color:var(--fs-danger,#e07070)}',
 	'.ah-time{color:var(--fs-dim,var(--text-color-medium,#8c8c8c));font-variant-numeric:tabular-nums}',
-	'@media(max-width:820px){.ah-cols{grid-template-columns:1fr}.ah-fields{grid-template-columns:1fr}.ah-query{grid-template-columns:56px 1fr 1.2fr 70px}}',
-	'@media(max-width:520px){.ah-page{padding:12px}.ah-head{gap:10px}.ah-title{font-size:20px}}'
+	'.ah-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}',
+	'.ah-toolbar .ah-input{flex:0 1 220px}',
+	'@media(max-width:820px){.ah-cols{grid-template-columns:1fr}.ah-fields{grid-template-columns:1fr}.ah-top{grid-template-columns:1fr}.ah-query{grid-template-columns:50px 1fr 1.2fr 70px}}',
+	'@media(max-width:520px){.ah-page{padding:12px}.ah-head{gap:10px}.ah-title{font-size:20px}.ah-title{overflow-wrap:anywhere}}'
 ].join('\n');
 
 function fmtNum(n) {
@@ -100,11 +122,43 @@ function webUrl(cfg) {
 	}
 }
 
+function seriesSvg(q, b) {
+	q = (q || []).map(Number);
+	b = (b || []).map(Number);
+	if (!q.length && !b.length) return '';
+	var n = Math.max(q.length, b.length);
+	var top = Math.max(1, Math.max.apply(null, q.concat([0])) * 1.1, Math.max.apply(null, b.concat([0])) * 1.1);
+	var w = 600, h = 140, pad = 8, bottom = 124;
+	function points(arr) {
+		if (!arr.length) return '';
+		return arr.map(function(v, i) {
+			var x = pad + (w - pad * 2) * (n <= 1 ? 0 : i / (n - 1));
+			var y = bottom - (bottom - 14) * (Number(v) || 0) / top;
+			return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+		}).join(' ');
+	}
+	var qp = points(q), bp = points(b);
+	if (!qp || !bp) return '';
+	var labels = '';
+	for (var i = 0; i <= 4; i++) {
+		var lx = pad + (w - pad * 2) * i / 4;
+		labels += '<text x="' + lx.toFixed(1) + '" y="137" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['00','06','12','18','24'][i] + '</text>';
+	}
+	return '<svg class="ah-chart" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="' + _('Queries and blocked requests over time') + '">' +
+		'<g stroke="#29333e" stroke-width="1"><path d="M8 24H592M8 60H592M8 96H592M8 124H592"/></g>' +
+		'<path d="' + qp + '" fill="none" stroke="#3ddc97" stroke-width="2"/>' +
+		'<path d="' + bp + '" fill="none" stroke="#f17575" stroke-width="1.5" opacity=".85"/>' +
+		labels + '</svg>';
+}
+
 return view.extend({
 	render: function() {
 		var notes = E('div', { 'class': 'ah-note ah-note-err', 'data-k': 'note', 'hidden': 'hidden' }, '');
 		var filterInterval = 24;
 		var cfg = { url: 'http://127.0.0.1:3000', username: 'admin', has_password: false };
+		var activeTab = 'protection';
+		var queryRows = [];
+		var allRules = [];
 
 		var urlInput = E('input', { 'class': 'ah-input', 'type': 'url', 'placeholder': 'http://127.0.0.1:3000', 'data-k': 'cfg-url' });
 		var userInput = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': 'admin', 'data-k': 'cfg-user' });
@@ -126,31 +180,46 @@ return view.extend({
 		var openLink = E('a', { 'class': 'ah-btn', 'target': '_blank', 'rel': 'noopener' }, _('Open AdGuardHome'));
 		var protectionBtn = E('button', { 'class': 'ah-btn', 'type': 'button', 'data-action': 'toggle-protection' }, _('Protection'));
 		var refreshBtn = E('button', { 'class': 'ah-btn', 'type': 'button', 'data-action': 'refresh' }, _('Refresh'));
-		var restartBtn = E('button', { 'class': 'ah-btn ah-btn-danger', 'type': 'button', 'data-action': 'restart' }, _('Restart service'));
+		var protectionBadge = E('span', { 'class': 'ah-badge ah-badge-on', 'data-k': 'protection-badge' }, [
+			E('span', { 'class': 'ah-dot' }), E('span', { 'data-k': 'protection-text' }, '—')
+		]);
+		var versionText = E('span', { 'class': 'ah-small', 'data-k': 'version' }, '');
 
 		var header = E('div', { 'class': 'ah-head' }, [
 			E('div', {}, [
 				E('h2', { 'class': 'ah-title' }, 'AdGuardHome VTM'),
 				E('p', { 'class': 'ah-sub' }, _('DNS protection, filters and query log'))
 			]),
-			E('div', { 'class': 'ah-actions' }, [ openLink, refreshBtn, restartBtn ])
+			E('div', { 'class': 'ah-actions' }, [ protectionBadge, openLink, refreshBtn ])
 		]);
 
+		var tabBar = E('div', { 'class': 'ah-tabs', 'data-k': 'tabs' });
+		var panels = {};
+		[['protection', _('Protection')], ['journal', _('Journal')], ['clients', _('Clients')], ['connection', _('Connection')]].forEach(function(t) {
+			var b = E('button', { 'class': 'ah-tab', 'type': 'button', 'data-tab': t[0] }, t[1]);
+			b.addEventListener('click', function() { showTab(t[0]); });
+			tabBar.appendChild(b);
+		});
+
+		/* Protection */
 		var statQueries = E('div', { 'class': 'ah-value', 'data-k': 'stat-queries' }, '—');
 		var statBlocked = E('div', { 'class': 'ah-value', 'data-k': 'stat-blocked' }, '—');
 		var statPct = E('div', { 'class': 'ah-value', 'data-k': 'stat-pct' }, '—');
 		var statAvg = E('div', { 'class': 'ah-value', 'data-k': 'stat-avg' }, '—');
 		var statsGrid = E('div', { 'class': 'ah-grid' }, [
 			E('div', { 'class': 'ah-card' }, [ E('div', { 'class': 'ah-label' }, _('Queries')), statQueries ]),
-			E('div', { 'class': 'ah-card' }, [ E('div', { 'class': 'ah-label' }, _('Blocked')), statBlocked, E('div', { 'class': 'ah-small', 'data-k': 'stat-blocked-note' }, '') ]),
+			E('div', { 'class': 'ah-card' }, [ E('div', { 'class': 'ah-label' }, _('Blocked')), statBlocked, E('div', { 'class': 'ah-small' }, _('of all queries')) ]),
 			E('div', { 'class': 'ah-card' }, [ E('div', { 'class': 'ah-label' }, _('Blocked %')), statPct ]),
 			E('div', { 'class': 'ah-card' }, [ E('div', { 'class': 'ah-label' }, _('Avg processing')), statAvg, E('div', { 'class': 'ah-small' }, 'ms') ])
 		]);
-
-		var protectionBadge = E('span', { 'class': 'ah-badge ah-badge-on', 'data-k': 'protection-badge' }, [
-			E('span', { 'class': 'ah-dot' }), E('span', { 'data-k': 'protection-text' }, '—')
+		var statsChart = E('div', { 'data-k': 'stats-chart' }, '');
+		var topDomains = E('div', { 'class': 'ah-top-col' }, []);
+		var topClients = E('div', { 'class': 'ah-top-col' }, []);
+		var topCard = E('div', { 'class': 'ah-card' }, [
+			E('div', { 'class': 'ah-card-title' }, _('Top domains and clients')),
+			E('div', { 'class': 'ah-top' }, [ topDomains, topClients ])
 		]);
-		var versionText = E('span', { 'class': 'ah-small', 'data-k': 'version' }, '');
+
 		var filtersEnabled = E('span', { 'class': 'ah-badge ah-badge-on', 'data-k': 'filter-badge' }, '—');
 		var filterBtn = E('button', { 'class': 'ah-btn', 'type': 'button', 'data-action': 'toggle-filtering' }, _('Filtering'));
 		var filtersList = E('div', { 'class': 'ah-list', 'data-k': 'filters' }, '');
@@ -163,6 +232,7 @@ return view.extend({
 		]);
 
 		var rulesCount = E('span', { 'class': 'ah-small', 'data-k': 'rules-count' }, '');
+		var rulesSearch = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': _('Filter rules…'), 'data-k': 'rules-search', 'style': 'flex:0 1 160px' });
 		var ruleInput = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': '||example.com^', 'data-k': 'rule-input' });
 		var ruleAdd = E('button', { 'class': 'ah-btn ah-btn-primary', 'type': 'button', 'data-action': 'add-rule' }, _('Add'));
 		var rulesList = E('div', { 'class': 'ah-list ah-scroll', 'data-k': 'rules' }, '');
@@ -172,22 +242,52 @@ return view.extend({
 				rulesCount
 			]),
 			E('div', { 'class': 'ah-row', 'style': 'margin-bottom:8px' }, [ ruleInput, ruleAdd ]),
+			E('div', { 'class': 'ah-row', 'style': 'margin-bottom:8px' }, [ rulesSearch ]),
 			rulesList
 		]);
 
-		var queryList = E('div', { 'class': 'ah-list ah-scroll', 'data-k': 'querylog' }, '');
+		var protectionPanel = E('div', { 'class': 'ah-panel', 'data-panel': 'protection' }, [
+			E('div', { 'class': 'ah-card ah-wide' }, [
+				E('div', { 'class': 'ah-row ah-row-between' }, [
+					E('div', {}, [ E('div', { 'class': 'ah-label' }, _('Protection')), versionText ]),
+					protectionBtn
+				])
+			]),
+			E('div', { 'style': 'height:12px' }, ''),
+			statsGrid,
+			E('div', { 'class': 'ah-card ah-wide' }, [
+				E('div', { 'class': 'ah-card-title' }, _('Queries and blocked over time')),
+				statsChart
+			]),
+			E('div', { 'style': 'height:12px' }, ''),
+			topCard,
+			E('div', { 'style': 'height:12px' }, ''),
+			E('div', { 'class': 'ah-cols' }, [ filtersCard, rulesCard ])
+		]);
+
+		/* Journal */
+		var querySearch = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': _('Search domain or client…') });
+		var queryStatus = E('select', { 'class': 'ah-input' }, [
+			E('option', { 'value': 'all' }, _('All statuses')),
+			E('option', { 'value': 'blocked' }, _('Blocked')),
+			E('option', { 'value': 'allowed' }, _('Allowed'))
+		]);
+		var queryList = E('div', { 'data-k': 'querylog' }, '');
 		var clearLog = E('button', { 'class': 'ah-btn ah-btn-danger', 'type': 'button', 'data-action': 'clear-log' }, _('Clear log'));
-		var queryCard = E('div', { 'class': 'ah-card ah-wide' }, [
+		var queryCard = E('div', { 'class': 'ah-card' }, [
 			E('div', { 'class': 'ah-row ah-row-between', 'style': 'margin-bottom:10px' }, [
 				E('div', { 'class': 'ah-card-title', 'style': 'margin:0' }, _('Query log')),
 				clearLog
 			]),
-			E('div', { 'class': 'ah-query ah-small' }, [
+			E('div', { 'class': 'ah-toolbar' }, [ querySearch, queryStatus ]),
+			E('div', { 'class': 'ah-query ah-query-head ah-small' }, [
 				E('span', {}, _('Time')), E('span', {}, _('Client')), E('span', {}, _('Domain')), E('span', {}, _('Status'))
 			]),
 			queryList
 		]);
+		var journalPanel = E('div', { 'class': 'ah-panel', 'data-panel': 'journal', 'hidden': 'hidden' }, [ queryCard ]);
 
+		/* Clients */
 		var clientsList = E('div', { 'class': 'ah-list ah-scroll', 'data-k': 'clients' }, '');
 		var clientsCount = E('span', { 'class': 'ah-small', 'data-k': 'clients-count' }, '');
 		var clientsCard = E('div', { 'class': 'ah-card' }, [
@@ -197,7 +297,6 @@ return view.extend({
 			]),
 			clientsList
 		]);
-
 		var rewriteDomain = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': _('example.com'), 'data-k': 'rewrite-domain' });
 		var rewriteAnswer = E('input', { 'class': 'ah-input', 'type': 'text', 'placeholder': _('0.0.0.0'), 'data-k': 'rewrite-answer' });
 		var rewriteAdd = E('button', { 'class': 'ah-btn ah-btn-primary', 'type': 'button', 'data-action': 'add-rewrite' }, _('Add'));
@@ -207,26 +306,20 @@ return view.extend({
 			E('div', { 'class': 'ah-row', 'style': 'margin-bottom:8px' }, [ rewriteDomain, rewriteAnswer, rewriteAdd ]),
 			rewritesList
 		]);
-
-		var statusCard = E('div', { 'class': 'ah-card ah-wide' }, [
-			E('div', { 'class': 'ah-row ah-row-between' }, [
-				E('div', {}, [
-					E('div', { 'class': 'ah-label' }, _('Protection')),
-					E('div', { 'class': 'ah-row', 'style': 'margin-top:7px' }, [ protectionBadge, versionText ])
-				]),
-				protectionBtn
-			])
-		]);
-
-		var dashboard = E('div', { 'data-k': 'dashboard', 'hidden': 'hidden' }, [
-			statusCard,
-			statsGrid,
-			E('div', { 'class': 'ah-cols' }, [ filtersCard, rulesCard ]),
-			queryCard,
+		var clientsPanel = E('div', { 'class': 'ah-panel', 'data-panel': 'clients', 'hidden': 'hidden' }, [
 			E('div', { 'class': 'ah-cols' }, [ clientsCard, rewritesCard ])
 		]);
 
-		var root = E('div', { 'class': 'ah-page' }, [ header, notes, setup, dashboard ]);
+		/* Connection */
+		var restartBtn = E('button', { 'class': 'ah-btn ah-btn-danger', 'type': 'button', 'data-action': 'restart' }, _('Restart service'));
+		var connectionPanel = E('div', { 'class': 'ah-panel', 'data-panel': 'connection', 'hidden': 'hidden' }, [
+			setup,
+			E('div', { 'class': 'ah-row', 'style': 'margin-top:12px' }, [ restartBtn ])
+		]);
+
+		panels = { protection: protectionPanel, journal: journalPanel, clients: clientsPanel, connection: connectionPanel };
+
+		var root = E('div', { 'class': 'ah-page' }, [ header, tabBar, notes, protectionPanel, journalPanel, clientsPanel, connectionPanel ]);
 		root.appendChild(E('style', {}, css));
 
 		function showError(text) {
@@ -237,6 +330,16 @@ return view.extend({
 		function setText(key, text) {
 			var el = root.querySelector('[data-k="' + key + '"]');
 			if (el) el.textContent = text;
+		}
+
+		function showTab(name) {
+			activeTab = name;
+			tabBar.querySelectorAll('.ah-tab').forEach(function(b) {
+				b.classList.toggle('on', b.getAttribute('data-tab') === name);
+			});
+			Object.keys(panels).forEach(function(k) {
+				panels[k].hidden = (k !== name);
+			});
 		}
 
 		function renderStatus(s) {
@@ -255,7 +358,35 @@ return view.extend({
 			setText('stat-blocked', fmtNum(b));
 			setText('stat-pct', q > 0 ? ((b / q) * 100).toFixed(1) + '%' : '0%');
 			setText('stat-avg', (Number(s.avg_processing_time) || 0).toFixed(1));
-			setText('stat-blocked-note', _('of all queries'));
+			statsChart.innerHTML = seriesSvg(s.dns_queries || [], s.blocked_filtering || []);
+			renderTop(topDomains, s.top_queried_domains || [], _('Domains'));
+			renderTop(topClients, s.top_clients || [], _('Clients'));
+		}
+
+		function topItemRows(items) {
+			return (items || []).slice(0, 6).map(function(x) {
+				var k = Object.keys(x || {})[0];
+				return k ? { name: k, count: Number(x[k]) || 0 } : null;
+			}).filter(Boolean);
+		}
+
+		function renderTop(container, items, label) {
+			container.textContent = '';
+			container.appendChild(E('h4', {}, label));
+			var rows = topItemRows(items);
+			if (!rows.length) {
+				container.appendChild(E('div', { 'class': 'ah-empty' }, _('No data')));
+				return;
+			}
+			var max = Math.max.apply(null, rows.map(function(x) { return x.count; }).concat([1]));
+			rows.forEach(function(x) {
+				var bar = E('span', { 'class': 'bar' }, [ E('i', { 'style': 'width:' + Math.max(2, Math.round(x.count / max * 100)) + '%' }) ]);
+				container.appendChild(E('div', { 'class': 'ah-top-row' }, [
+					E('span', { 'class': 'name', 'title': x.name }, x.name),
+					E('b', {}, fmtNum(x.count)),
+					bar
+				]));
+			});
 		}
 
 		function renderFilters(f) {
@@ -273,24 +404,27 @@ return view.extend({
 				filtersList.appendChild(E('div', { 'class': 'ah-empty' }, _('No filters')));
 			}
 			list.forEach(function(x) {
-				var b = E('button', { 'class': 'ah-btn ' + (x.enabled ? 'ah-btn-danger' : 'ah-btn-primary'), 'type': 'button' }, x.enabled ? _('Disable') : _('Enable'));
-				b.addEventListener('click', function() {
-					var name = x.name || x.url;
-					setUrl(x.url, name, !x.enabled);
+				var sw = E('button', { 'class': 'ah-switch' + (x.enabled ? ' on' : ''), 'type': 'button', 'aria-pressed': x.enabled ? 'true' : 'false', 'title': x.enabled ? _('Disable filter') : _('Enable filter') });
+				sw.addEventListener('click', function() {
+					sw.disabled = true;
+					setUrl(x.url, x.name || x.url, !x.enabled);
 				});
 				filtersList.appendChild(E('div', { 'class': 'ah-item' }, [
 					E('div', { 'class': 'ah-item-main' }, [
 						E('div', { 'class': 'ah-item-name' }, x.name || x.url),
 						E('div', { 'class': 'ah-item-meta' }, fmtNum(x.rules_count) + ' ' + _('rules'))
 					]),
-					b
+					sw
 				]));
 			});
-			setText('rules-count', (f.user_rules || []).length + ' ' + _('rules'));
-			renderRules(f.user_rules || []);
+			allRules = (f.user_rules || []).slice();
+			renderRules();
 		}
 
-		function renderRules(rules) {
+		function renderRules() {
+			var q = (rulesSearch.value || '').trim().toLowerCase();
+			var rules = q ? allRules.filter(function(r) { return r.toLowerCase().indexOf(q) >= 0; }) : allRules;
+			setText('rules-count', allRules.length + ' ' + _('rules'));
 			rulesList.textContent = '';
 			if (!rules.length) {
 				rulesList.appendChild(E('div', { 'class': 'ah-empty' }, _('No custom rules')));
@@ -309,9 +443,18 @@ return view.extend({
 			});
 		}
 
-		function renderQuerylog(q) {
+		function renderQueryRows() {
 			queryList.textContent = '';
-			var rows = (q && q.data) || [];
+			var search = (querySearch.value || '').trim().toLowerCase();
+			var status = queryStatus.value || 'all';
+			var rows = queryRows.filter(function(x) {
+				var blocked = /^(Filtered|Blocked)/i.test(String(x.reason || ''));
+				var name = String((x.question && x.question.name) || '').toLowerCase();
+				var client = String(x.client || '').toLowerCase();
+				if (status === 'blocked' && !blocked) return false;
+				if (status === 'allowed' && blocked) return false;
+				return !search || name.indexOf(search) >= 0 || client.indexOf(search) >= 0;
+			});
 			if (!rows.length) {
 				queryList.appendChild(E('div', { 'class': 'ah-empty' }, _('No queries')));
 				return;
@@ -319,13 +462,18 @@ return view.extend({
 			rows.forEach(function(x) {
 				var blocked = /^(Filtered|Blocked)/i.test(String(x.reason || ''));
 				var name = (x.question && x.question.name) || '?';
-				queryList.appendChild(E('div', { 'class': 'ah-query' }, [
+				queryList.appendChild(E('div', { 'class': 'ah-query ah-query-row' }, [
 					E('span', { 'class': 'ah-time' }, fmtTime(x.time)),
 					E('span', {}, x.client || '?'),
 					E('span', {}, name),
 					E('span', { 'class': blocked ? 'ah-blocked' : '' }, blocked ? _('Blocked') : (x.status || '?'))
 				]));
 			});
+		}
+
+		function renderQuerylog(q) {
+			queryRows = (q && q.data) || [];
+			renderQueryRows();
 		}
 
 		function renderClients(c) {
@@ -409,13 +557,15 @@ return view.extend({
 				openLink.href = webUrl(cfg);
 				setup.open = !cfg.has_password;
 				if (!cfg.has_password) {
-					dashboard.hidden = true;
+					showTab('connection');
+					tabBar.hidden = true;
 					showError(_('Enter AdGuardHome admin credentials to connect.'));
 					return;
 				}
 				showError('');
-				dashboard.hidden = false;
-				return Promise.all([ callStatus(), callStats(), callFilters(), callQuerylog(20), callClients(), callRewrites() ]).then(function(r) {
+				tabBar.hidden = false;
+				showTab(activeTab);
+				return Promise.all([ callStatus(), callStats(), callFilters(), callQuerylog(100), callClients(), callRewrites() ]).then(function(r) {
 					if (r[0] && r[0].ok === false) { fail(r[0]); return; }
 					renderStatus(r[0] || {});
 					renderStats(r[1] || {});
@@ -466,6 +616,10 @@ return view.extend({
 				return loadAll();
 			}).catch(function() { ruleAdd.disabled = false; showError(_('Failed to add rule')); });
 		});
+
+		rulesSearch.addEventListener('input', renderRules);
+		querySearch.addEventListener('input', renderQueryRows);
+		queryStatus.addEventListener('change', renderQueryRows);
 
 		rewriteAdd.addEventListener('click', function() {
 			var domain = (rewriteDomain.value || '').trim();
