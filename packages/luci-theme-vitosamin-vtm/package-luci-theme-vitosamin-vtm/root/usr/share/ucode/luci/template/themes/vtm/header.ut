@@ -110,7 +110,7 @@
 							#}
 							<svg aria-hidden="true" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="8" fill="#3ddc97"/><path d="M8 9l5.5 14 4-9 4 9L23 9" fill="none" stroke="#08251b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
 						</span>
-						<span class="fs-wordmark">Vitosamin VTM</span>
+						<span class="fs-wordmark" title="Vitosamin VTM">Vitosamin VTM</span>
 					</a>
 					{#
 						The three chrome icons below are the same 24x24 outline differing only in path data;

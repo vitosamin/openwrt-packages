@@ -54,13 +54,27 @@
 				'wireguard':'<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
 				'system':'<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/>',
 				'services':'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-				'network':'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.7 3 13.3 0 17M12 3.5c-3 3.7-3 13.3 0 17"/>'
+				'network':'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.7 3 13.3 0 17M12 3.5c-3 3.7-3 13.3 0 17"/>',
+				'processes':'<path d="M4 12h4l2-7 4 14 2-7h4"/>',
+				'realtime':'<path d="M4 19V5M4 19h16M7 15l4-5 4 3 4-7"/>',
+				'multiwan':'<circle cx="6" cy="18" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M8 16 16 8M8 18h7.5M18 8.5V16"/>',
+				'administration':'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21h-4v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3v-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.6V3h4v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.1v4H21a1.7 1.7 0 0 0-1.6 1Z"/>',
+				'software':'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+				'startup':'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>',
+				'scheduled':'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+				'led':'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',
+				'language':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.7 3 14.3 0 18M12 3c-3 3.7-3 14.3 0 18"/>',
+				'design':'<path d="M4 20h16M6 16 15 7l3 3-9 9H6v-3Z"/>',
+				'systemlog':'<path d="M5 6h14M5 12h14M5 18h10"/>',
+				'backup':'<path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 3v6h6"/>',
+				'reboot':'<path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 9A8 8 0 0 0 5.1 6M4 15a8 8 0 0 0 14.9 3"/>',
+				'fan':'<circle cx="12" cy="12" r="2"/><path d="M12 10c0-4 2-7 4-7 2 2 1 5-1 8M14 12c4 0 7 2 7 4-2 2-5 1-8-1M12 14c0 4-2 7-4 7-2-2-1-5 1-8M10 12c-4 0-7-2-7-4 2-2 5-1 8 1"/>'
 			};
-			function icon(name){name=(name||'').toLowerCase();for(var k in icons)if(name.indexOf(k)>=0)return icons[k];return '<circle cx="12" cy="12" r="3"/>';}
+			function icon(name){name=(name||'').toLowerCase().replace(/\s+/g,'');for(var k in icons)if(name.indexOf(k)>=0)return icons[k];return '';}
 			function dec(){
 				document.querySelectorAll('#topmenu li ul a').forEach(function(a){
 					if(a.querySelector('.vtm-subico'))return;
-					var s=document.createElement('span');s.className='vtm-subico';s.setAttribute('aria-hidden','true');
+					var ic=icon(a.textContent); if(!ic)return; var s=document.createElement('span');s.className='vtm-subico';s.setAttribute('aria-hidden','true');
 					s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+icon(a.textContent)+'</svg>';
 					a.insertBefore(s,a.firstChild);
 				});

@@ -21,7 +21,7 @@ var callClearQuerylog = rpc.declare({ object: 'adguardhome_vtm', method: 'clear_
 var callRestart = rpc.declare({ object: 'adguardhome_vtm', method: 'restart', expect: { '': {} } });
 
 var css = [
-	'.ah-page{max-width:1280px;margin:0 auto;padding:16px}',
+	'.ah-page{max-width:none;margin:0;padding:16px}',
 	'.ah-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}',
 	'.ah-title{margin:0;font-size:24px;letter-spacing:-.03em}',
 	'.ah-sub{margin:4px 0 0;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));font-size:12px}',
@@ -73,7 +73,7 @@ var css = [
 	'.ah-switch:after{content:"";position:absolute;width:13px;height:13px;border-radius:50%;background:#aebbc8;top:2px;left:2px;transition:transform .15s ease-out}',
 	'.ah-switch.on{background:var(--fs-accent,#3ddc97)}',
 	'.ah-switch.on:after{background:var(--fs-on-accent,#0c2d20);transform:translateX(13px)}',
-	'.ah-chart{width:100%;height:150px;display:block;margin-top:6px}',
+	'.ah-chart{width:100%;height:150px;display:block;margin-top:6px}.ah-chart-dot{animation:ahPulse 2.6s ease-in-out infinite;transform-origin:center}@keyframes ahPulse{0%,100%{opacity:.6}50%{opacity:1}}',
 	'.ah-top{display:grid;grid-template-columns:1fr 1fr;gap:12px}',
 	'.ah-top-col h4{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--fs-dim,var(--text-color-medium,#8c8c8c));margin:0 0 6px;font-weight:700}',
 	'.ah-top-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;font-size:12px}',
@@ -122,35 +122,32 @@ function webUrl(cfg) {
 	}
 }
 
+function smoothVals(vals, k) { var out = [vals[0]]; for (var i = 1; i < vals.length; i++) out.push(out[i-1] * (1 - k) + vals[i] * k); return out; }
+function curvePath(points) { if (points.length < 2) return ''; var d = 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1); for (var i = 0; i < points.length - 1; i++) { var p0 = points[i-1] || points[i], p1 = points[i], p2 = points[i+1], p3 = points[i+2] || p2; var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6, c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6; d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1); } return d; }
 function seriesSvg(q, b) {
-	q = (q || []).map(Number);
-	b = (b || []).map(Number);
-	if (!q.length && !b.length) return '';
-	var n = Math.max(q.length, b.length);
-	var top = Math.max(1, Math.max.apply(null, q.concat([0])) * 1.1, Math.max.apply(null, b.concat([0])) * 1.1);
-	var w = 600, h = 140, pad = 8, bottom = 124;
-	function points(arr) {
-		if (!arr.length) return '';
-		return arr.map(function(v, i) {
-			var x = pad + (w - pad * 2) * (n <= 1 ? 0 : i / (n - 1));
-			var y = bottom - (bottom - 14) * (Number(v) || 0) / top;
-			return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-		}).join(' ');
+	q = (q || []).map(Number); b = (b || []).map(Number);
+	if (q.length < 2 && b.length < 2) return '';
+	var n = Math.max(q.length, b.length), w = 760, h = 150, top = 12, base = 130;
+	var max = Math.max(1, Math.max.apply(null, q.concat([0])) * 1.2, Math.max.apply(null, b.concat([0])) * 1.2);
+	function series(vals, color) {
+		var a = vals.map(function(v) { return Number(v) || 0; }); var sm = smoothVals(a, 0.45), pts = [];
+		for (var i = 0; i < a.length; i++) pts.push({ x: (w - 12) * i / Math.max(1, a.length - 1) + 6, y: base - ((sm[i] / max) * (base - top)) });
+		var path = curvePath(pts), area = path + ' L ' + (w - 6) + ' ' + base + ' L 6 ' + base + ' Z', last = pts[pts.length - 1];
+		return { path: path, area: area, color: color, last: last, id: 'ag' + Math.random().toString(36).slice(2, 8) };
 	}
-	var qp = points(q), bp = points(b);
-	if (!qp || !bp) return '';
+	var qs = series(q, '#3ddc97'), bs = series(b, '#f17575');
 	var labels = '';
-	for (var i = 0; i <= 4; i++) {
-		var lx = pad + (w - pad * 2) * i / 4;
-		labels += '<text x="' + lx.toFixed(1) + '" y="137" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['00','06','12','18','24'][i] + '</text>';
-	}
-	return '<svg class="ah-chart" viewBox="0 0 600 140" preserveAspectRatio="none" role="img" aria-label="' + _('Queries and blocked requests over time') + '">' +
-		'<g stroke="#29333e" stroke-width="1"><path d="M8 24H592M8 60H592M8 96H592M8 124H592"/></g>' +
-		'<path d="' + qp + '" fill="none" stroke="#3ddc97" stroke-width="2"/>' +
-		'<path d="' + bp + '" fill="none" stroke="#f17575" stroke-width="1.5" opacity=".85"/>' +
-		labels + '</svg>';
+	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['24ч','6ч','12ч','18ч','сейчас'][i] + '</text>'; }
+	return '<svg class="ah-chart" viewBox="0 0 760 150" preserveAspectRatio="none" role="img" aria-label="' + _('Queries and blocked requests over time') + '">' +
+		'<defs><linearGradient id="' + qs.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + qs.color + '" stop-opacity=".16"/><stop offset="1" stop-color="' + qs.color + '" stop-opacity="0"/></linearGradient>' +
+		'<linearGradient id="' + bs.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + bs.color + '" stop-opacity=".10"/><stop offset="1" stop-color="' + bs.color + '" stop-opacity="0"/></linearGradient></defs>' +
+		'<line x1="6" y1="' + base + '" x2="' + (w - 6) + '" y2="' + base + '" stroke="#29333e" stroke-width="1"/>' +
+		'<path d="' + qs.area + '" fill="url(#' + qs.id + ')"/><path d="' + bs.area + '" fill="url(#' + bs.id + ')"/>' +
+		'<path d="' + qs.path + '" fill="none" stroke="' + qs.color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+		'<path d="' + bs.path + '" fill="none" stroke="' + bs.color + '" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+		'<circle cx="' + qs.last.x.toFixed(1) + '" cy="' + qs.last.y.toFixed(1) + '" r="2.4" fill="' + qs.color + '" class="ah-chart-dot"/>' +
+		'<circle cx="' + bs.last.x.toFixed(1) + '" cy="' + bs.last.y.toFixed(1) + '" r="2.2" fill="' + bs.color + '" class="ah-chart-dot"/>' + labels + '</svg>';
 }
-
 return view.extend({
 	render: function() {
 		var notes = E('div', { 'class': 'ah-note ah-note-err', 'data-k': 'note', 'hidden': 'hidden' }, '');

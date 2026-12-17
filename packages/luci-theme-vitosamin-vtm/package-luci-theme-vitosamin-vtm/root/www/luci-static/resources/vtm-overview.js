@@ -13,7 +13,7 @@ var callADG = rpc.declare({ object: 'adguardhome_vtm', method: 'status', expect:
 var callSingbox = rpc.declare({ object: 'singbox_status', method: 'status', expect: { '': {} } });
 
 var css = [
-	'.vtm-dash{max-width:1320px;margin:0 auto;padding:0 0 24px}',
+	'.vtm-dash{max-width:none;margin:0;padding:0 0 24px}',
 	'.vtm-dash-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px}',
 	'.vtm-dash-head h1{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700}',
 	'.vtm-dash-head p{margin:5px 0 0;color:var(--fs-dim);font-size:11px}',
@@ -46,7 +46,7 @@ var css = [
 	'.vtm-metric .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--fs-faint);font-weight:700}',
 	'.vtm-metric .value{font-family:var(--fs-font-mono,ui-monospace,monospace);font-size:24px;font-weight:600;letter-spacing:-.04em;margin-top:3px}',
 	'.vtm-metric .value small{font-family:var(--fs-sans,system-ui,sans-serif);font-size:10px;font-weight:500;color:var(--fs-dim);letter-spacing:0}',
-	'.vtm-chart{width:100%;height:150px;display:block;margin-top:6px}',
+	'.vtm-chart{width:100%;height:150px;display:block;margin-top:6px}.vtm-hist-dot{animation:vtmPulse 2.6s ease-in-out infinite;transform-origin:center}@keyframes vtmPulse{0%,100%{opacity:.6}50%{opacity:1}}',
 	'.vtm-legend{display:flex;gap:11px;font-size:10px;color:var(--fs-dim)}.vtm-legend i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}',
 	'.vtm-tabs{display:inline-flex;border:1px solid var(--fs-border);border-radius:7px;padding:2px;background:var(--fs-panel2)}.vtm-tabs b{font-size:10px;padding:4px 8px;border-radius:5px;color:var(--fs-dim);font-weight:500}.vtm-tabs b.on{background:var(--fs-panel);color:var(--fs-text)}',
 	'.vtm-meter-row{display:grid;grid-template-columns:56px 1fr 44px;align-items:center;gap:9px;margin:9px 0;font-size:10px;color:var(--fs-dim)}',
@@ -81,28 +81,35 @@ function parseTraffic(text) {
 	return { rows: rows, points: points };
 }
 
+function smoothVals(vals, k) { var out = [vals[0]]; for (var i = 1; i < vals.length; i++) out.push(out[i-1] * (1 - k) + vals[i] * k); return out; }
+function curvePath(points) { if (points.length < 2) return ''; var d = 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1); for (var i = 0; i < points.length - 1; i++) { var p0 = points[i-1] || points[i], p1 = points[i], p2 = points[i+1], p3 = points[i+2] || p2; var c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6, c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6; d += ' C ' + c1x.toFixed(1) + ' ' + c1y.toFixed(1) + ', ' + c2x.toFixed(1) + ' ' + c2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1); } return d; }
 function trafficSvg(points) {
 	if (points.length < 2) return '<div class="vtm-empty">Сбор истории трафика только начался — данные появятся через пару минут.</div>';
+	var w = 760, h = 150, topPad = 12, base = 130, n = points.length;
 	var max = 1; points.forEach(function(p) { max = Math.max(max, p.rx, p.tx); });
-	var w = 720, h = 150, pad = 6, bottom = 132, n = points.length;
-	function line(key) {
-		return points.map(function(p, i) {
-			var x = pad + (w - pad*2) * i / Math.max(1, n-1);
-			var y = bottom - (bottom - 14) * p[key] / max;
-			return (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-		}).join(' ');
+	max = Math.max(max * 1.25, 1);
+	function series(vals, color) {
+		var vals0 = vals.map(function(v) { return Number(v) || 0; });
+		var smooth = smoothVals(vals0, 0.45), pts = [];
+		for (var i = 0; i < n; i++) pts.push({ x: (w - 12) * i / Math.max(1, n - 1) + 6, y: base - ((smooth[i] / max) * (base - topPad)) });
+		var path = curvePath(pts), area = path + ' L ' + (w - 6) + ' ' + base + ' L 6 ' + base + ' Z', last = pts[pts.length - 1];
+		var gid = 'vg' + Math.random().toString(36).slice(2, 8);
+		return { path: path, area: area, color: color, gid: gid, last: last };
 	}
+	var down = series(points.map(function(p) { return p.rx; }), '#3ddc97');
+	var up = series(points.map(function(p) { return p.tx; }), '#2bb6a3');
 	var labels = '';
-	for (var i = 0; i <= 4; i++) {
-		var lx = pad + (w - pad*2) * i / 4;
-		labels += '<text x="'+lx.toFixed(1)+'" y="146" fill="#697481" font-size="9" font-family="monospace" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+(i===0?'24ч':i===4?'сейчас':(i*6)+'ч')+'</text>';
-	}
-	return '<svg class="vtm-chart" viewBox="0 0 720 150" preserveAspectRatio="none" role="img" aria-label="Трафик за 24 часа">' +
-		'<g stroke="#29333e" stroke-width="1"><path d="M6 26H714M6 62H714M6 98H714M6 132H714"/></g>' +
-		'<path d="'+line('rx')+'" fill="none" stroke="#3ddc97" stroke-width="2"/>' +
-		'<path d="'+line('tx')+'" fill="none" stroke="#2bb6a3" stroke-width="1.5" opacity=".9"/>' + labels + '</svg>';
+	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['24ч','6ч','12ч','18ч','сейчас'][i] + '</text>'; }
+	return '<svg class="vtm-chart" viewBox="0 0 760 150" preserveAspectRatio="none" role="img" aria-label="Трафик за 24 часа">' +
+		'<defs><linearGradient id="' + down.gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + down.color + '" stop-opacity=".16"/><stop offset="1" stop-color="' + down.color + '" stop-opacity="0"/></linearGradient>' +
+		'<linearGradient id="' + up.gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + up.color + '" stop-opacity=".12"/><stop offset="1" stop-color="' + up.color + '" stop-opacity="0"/></linearGradient></defs>' +
+		'<line x1="6" y1="' + base + '" x2="' + (w - 6) + '" y2="' + base + '" stroke="#29333e" stroke-width="1"/>' +
+		'<path d="' + up.area + '" fill="url(#' + up.gid + ')"/><path d="' + down.area + '" fill="url(#' + down.gid + ')"/>' +
+		'<path d="' + up.path + '" fill="none" stroke="' + up.color + '" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>' +
+		'<path d="' + down.path + '" fill="none" stroke="' + down.color + '" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+		'<circle cx="' + down.last.x.toFixed(1) + '" cy="' + down.last.y.toFixed(1) + '" r="2.4" fill="' + down.color + '" class="vtm-hist-dot"/>' +
+		'<circle cx="' + up.last.x.toFixed(1) + '" cy="' + up.last.y.toFixed(1) + '" r="2.2" fill="' + up.color + '" class="vtm-hist-dot"/>' + labels + '</svg>';
 }
-
 function trafficTotals(points) {
 	var rx = 0, tx = 0, peak = 0;
 	points.forEach(function(p) { rx += p.rx; tx += p.tx; peak = Math.max(peak, p.rx, p.tx); });
