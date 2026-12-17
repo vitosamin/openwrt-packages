@@ -6,7 +6,7 @@
 | Пакет | Версия | Назначение |
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.12 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
-| `luci-theme-vitosamin-vtm` | 1.1.18 | Новая тема Vitosamin VTM (требует Keenetic; старый Keenetic остаётся) |
+| `luci-theme-vitosamin-vtm` | 1.1.19 | Новая тема Vitosamin VTM (требует Keenetic; старый Keenetic остаётся) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
 | `luci-app-singbox-manager` | 1.1.9 | Страница Singbox VTM в LuCI |
 | `luci-app-adguardhomeVTM` | 1.0.0-r5 | Управление AdGuardHome в LuCI + вкладки и графики |
