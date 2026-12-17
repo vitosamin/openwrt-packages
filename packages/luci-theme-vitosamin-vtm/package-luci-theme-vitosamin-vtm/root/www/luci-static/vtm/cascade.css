@@ -1231,3 +1231,18 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-vtm] .fs-content{max-width:none !important}
 :root[data-vtm] .fs-sidebar ul.nav ul a{display:flex;align-items:center;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-vtm] .fs-brand .fs-wordmark{white-space:nowrap;font-size:12px;letter-spacing:-.01em}
+/* Sidebar-only VTM blocks must not leak into the Classic/top layout */
+:root[data-vtm][data-layout=top] .vtm-sbstatus,
+:root[data-vtm][data-layout=top] .vtm-sb-foot{display:none !important}
+/* VTM: app pages with their own narrow wrapper still use the whole content area */
+:root[data-vtm] .fan-page,
+:root[data-vtm] .ah-page,
+:root[data-vtm] .vtm-dash{max-width:none !important;margin-inline:0 !important}
+/* VTM: any page root inside #view uses the whole content width */
+:root[data-vtm] #view > div,
+:root[data-vtm] #view > section,
+:root[data-vtm] #view > .cbi-map,
+:root[data-vtm] #view > .cbi-map > .cbi-section-node{max-width:none !important;margin-left:0 !important;margin-right:0 !important}
+/* Singbox VTM metrics: five cards must fill the row even on very wide content */
+:root[data-vtm] .sb-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1100px){:root[data-vtm] .sb-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
