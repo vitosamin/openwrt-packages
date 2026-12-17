@@ -22,8 +22,9 @@ while :; do
 	wan=0
 	ip route show default 2>/dev/null | grep -q 'pppoe-wan' && wan=1
 	up=$(cut -d' ' -f1 /proc/uptime 2>/dev/null)
+	ping=$(ping -c1 -W1 1.1.1.1 2>/dev/null | awk -F'time=' '/time=/{split($2,a," "); print a[1]; exit}')
 	dns=$(awk '/^nameserver/ { printf "%s ", $2 }' /tmp/resolv.conf 2>/dev/null)
 	tsv=$(cat "$FILE" 2>/dev/null)
-	jq -n --arg tsv "$tsv" --arg dns "$dns" --argjson cpu "${cpu:-0}" --argjson wan "${wan:-0}" --argjson uptime "${up:-0}" '{tsv:$tsv,cpu:$cpu,dns:$dns,wan:$wan,uptime:$uptime}' > "$OUT.tmp" 2>/dev/null && mv "$OUT.tmp" "$OUT"
+	jq -n --arg tsv "$tsv" --arg dns "$dns" --argjson cpu "${cpu:-0}" --argjson wan "${wan:-0}" --argjson uptime "${up:-0}" --argjson ping "${ping:-0}" '{tsv:$tsv,cpu:$cpu,dns:$dns,wan:$wan,uptime:$uptime,ping:$ping}' > "$OUT.tmp" 2>/dev/null && mv "$OUT.tmp" "$OUT"
 	sleep 60
 done

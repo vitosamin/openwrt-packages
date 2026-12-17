@@ -18,7 +18,7 @@ var css = [
 	'.vtm-dash-head h1{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700}',
 	'.vtm-dash-head p{margin:5px 0 0;color:var(--fs-dim);font-size:11px}',
 	'.vtm-dash-head .meta{margin-left:auto;display:flex;gap:8px;align-items:center}',
-	'.vtm-stock{margin-top:18px;display:grid;gap:12px}.vtm-stock .cbi-section{min-width:0}.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
+	'.vtm-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:15px}.vtm-stat{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:10px;padding:10px 12px;min-width:0}.vtm-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--fs-faint)}.vtm-stat-value{font-size:19px;line-height:1.2;font-weight:650;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.vtm-stat-sub{font-size:9px;color:var(--fs-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtm-stock{margin-top:18px;display:grid;gap:12px}.vtm-stock .cbi-section{min-width:0}.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
 	'.vtm-card{background:var(--fs-panel,var(--fs-panel-base,#1e242c));border:1px solid var(--fs-border,var(--fs-border-base,#323b46));border-radius:12px;padding:17px 18px;min-width:0;height:100%}',
 	'.vtm-span8{grid-column:span 8}.vtm-span6{grid-column:span 6}.vtm-span4{grid-column:span 4}.vtm-span12{grid-column:span 12}',
 	'.vtm-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}',
@@ -110,10 +110,24 @@ function trafficSvg(points) {
 		'<circle cx="' + down.last.x.toFixed(1) + '" cy="' + down.last.y.toFixed(1) + '" r="2.4" fill="' + down.color + '" class="vtm-hist-dot"/>' +
 		'<circle cx="' + up.last.x.toFixed(1) + '" cy="' + up.last.y.toFixed(1) + '" r="2.2" fill="' + up.color + '" class="vtm-hist-dot"/>' + labels + '</svg>';
 }
+function statCard(label, value, sub) { return E('div', { 'class': 'vtm-stat' }, [ E('div', { 'class': 'vtm-stat-label' }, label), E('div', { 'class': 'vtm-stat-value' }, value), E('div', { 'class': 'vtm-stat-sub' }, sub) ]); }
 function trafficTotals(points) {
 	var rx = 0, tx = 0, peak = 0;
 	points.forEach(function(p) { rx += p.rx; tx += p.tx; peak = Math.max(peak, p.rx, p.tx); });
 	return { rx: rx, tx: tx, peak: peak };
+}
+
+
+// OpenWrt 25.12 removed legacy L.itemlist, still used by stock Network include.
+if (window.L && !window.L.itemlist) {
+	window.L.itemlist = function(node, items) {
+		var wrap = node || E('span');
+		var table = E('table', { 'class': 'table' });
+		for (var i = 0; i < items.length; i += 2) table.appendChild(E('tr', [ E('td', { 'class': 'td left' }, items[i] == null ? '' : items[i]), E('td', { 'class': 'td right' }, items[i+1] == null ? '' : items[i+1]) ]));
+		wrap.appendChild(table);
+		return wrap;
+	};
+	if (window.ui && !window.ui.itemlist) window.ui.itemlist = window.L.itemlist;
 }
 
 return baseclass.extend({
@@ -155,7 +169,17 @@ return baseclass.extend({
 			var ports = ['lan1','lan2','lan3','sfp-lan','sfp-wan','wan'];
 			var cpuVal = Number(cpu.cpu) || 0;
 			var memTotal = Number(sys.memory && sys.memory.total) || 0, memAvail = Number(sys.memory && sys.memory.available) || 0, memPct = memTotal ? Math.max(0, Math.round((memTotal - memAvail) / memTotal * 100)) : 0;
-			var loadVals = (sys.load || []).map(function(x){ return (Number(x)/65536).toFixed(2); });
+			var loadVals = (sys.load || []).map(function(x){ return (Number(x)/65536).toFixed(2); });			var lastRate = points.length ? points[points.length-1] : { rx: 0, tx: 0 };
+			var pingVal = Number(st.ping) || 0;
+			var statStrip = E('div', { 'class': 'vtm-stats' }, [
+				statCard(_('Ping'), pingVal ? Math.round(pingVal) + ' мс' : '—', '1.1.1.1'),
+				statCard(_('WAN speed'), '↓ ' + fmtRate(lastRate.rx), '↑ ' + fmtRate(lastRate.tx)),
+				statCard('CPU', Math.round(cpuVal) + '%', 'load ' + ((sys.load || []).length ? (Number(sys.load[0]) / 65536).toFixed(2) : '—')),
+				statCard(_('Temp.'), tempVal != null ? Math.round(tempVal) + '°C' : '—', _('CPU')),
+				statCard('RAM', memPct + '%', fmtBytes(memAvail) + ' ' + _('free'))
+			]);
+			root.insertBefore(statStrip, grid);
+
 			head.querySelector('p').textContent = 'BPI-R4 · ' + (sys.uptime ? 'uptime ' + fmtUp(sys.uptime) : 'OpenWrt') + ' · ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
 
 			var wanCard = E('section', { 'class': 'vtm-card vtm-span8' }, [
@@ -235,26 +259,20 @@ return baseclass.extend({
 			// Ниже компактного VTM-обзора — подробные штатные секции LuCI
 			// (System, Memory, Storage, Network, DHCP, MultiWAN). Штатный
 			// шаблон при этом не грузится: секции встраиваются в наш view.
-			// OpenWrt 25.12 removed legacy L.itemlist, still used by stock Network include.
-			if (window.L && !window.L.itemlist) {
-				window.L.itemlist = function(node, items) {
-					var wrap = node || E('span');
-					var table = E('table', { 'class': 'table' });
-					for (var i = 0; i < items.length; i += 2) table.appendChild(E('tr', [ E('td', { 'class': 'td left' }, items[i] == null ? '' : items[i]), E('td', { 'class': 'td right' }, items[i+1] == null ? '' : items[i+1]) ]));
-					wrap.appendChild(table);
-					return wrap;
-				};
-				if (window.ui && !window.ui.itemlist) window.ui.itemlist = window.L.itemlist;
-			}
-			L.require('view.status.index').then(function(inst) {
-				return inst.load().then(function(includes) {
-					var skip = { 'temperature': 1, 'port status': 1, 'wireless': 1, 'dsl': 1, 'network': 1 };
-					includes = (includes || []).filter(function(inc) {
-						return !skip[String(inc.title || '').toLowerCase()];
-					});
-					return inst.render(includes);
+			// Безопасные штатные include-модули. Рендерим сами, без stock view.status.index:
+			// он тянет Network с устаревшим L.itemlist и рвёт весь блок.
+			var safeNames = ['10_system', '20_memory', '25_storage', '40_dhcp', '90_mwan3'];
+			Promise.all(safeNames.map(function(n) { return L.require('view.status.include.' + n); })).then(function(includes) {
+				includes.forEach(function(inc, idx) {
+					var host = E('div');
+					stockHost.appendChild(E('section', { 'class': 'cbi-section' }, [ E('div', { 'class': 'cbi-title' }, [ E('h3', {}, inc.title || safeNames[idx]) ]), host ]));
+					var loaded = (typeof inc.load === 'function') ? inc.load() : Promise.resolve(null);
+					Promise.resolve(loaded).then(function(data) {
+						var content = (typeof inc.render === 'function') ? inc.render(data) : (inc.content || null);
+						return Promise.resolve(content);
+					}).then(function(content) { if (content) host.appendChild(content); }).catch(function(e) { console.error('vtm: include ' + safeNames[idx] + ' failed', e); });
 				});
-			}).then(function(node) { if (node) stockHost.appendChild(node); }).catch(function(e) { console.error('vtm: detail sections failed', e); });
+			}).catch(function(e) { console.error('vtm: detail includes failed', e); });
 		});
 	}
 });
