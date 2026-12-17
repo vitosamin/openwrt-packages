@@ -145,6 +145,7 @@ return baseclass.extend({
 			var sys=r[0]||{}, temp=r[1]||{}, net=r[2]||{}, devs=r[3]||{}, wifi=r[4]||{}, leases=r[5]||{}, wg=r[6]||{}, st=r[7]||{}, adg=r[8]||{}, sb=r[9]||{}, tempInc=r[10]||null; var traffic={tsv:st.tsv||''}, cpu={cpu:st.cpu||0}, dns={dns:st.dns||''};
 			var ifaces = (net.interface || []).filter(function(i){ return i.interface === 'wan' || i.interface === 'wan2'; });
 			var tempVal = (temp['0'] && temp['0'][0] && temp['0'][0].sources && temp['0'][0].sources[0] && temp['0'][0].sources[0].temp) ? (temp['0'][0].sources[0].temp / 1000) : null;
+			var wgInstalled = !!(wg && typeof wg === 'object' && Object.keys(wg).length > 0);
 			var wgPeers = 0, wgOnline = 0; Object.keys(wg || {}).forEach(function(k){ var p=(wg[k].peers||[]); wgPeers += p.length; p.forEach(function(x){ var ts=Number(x.latest_handshake); if (ts && Date.now()/1000 - ts < 180) wgOnline++; }); });
 			var leaseList = (leases.dhcp_leases || []);
 			var wifiList = Array.isArray(wifi) ? wifi : ((wifi && wifi.devices) ? wifi.devices : []);
@@ -171,7 +172,7 @@ return baseclass.extend({
 
 			var servicesCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Services')), E('div', { 'class': 'vtm-sub' }, 'WireGuard · AdGuardHome · sing-box') ]) ]),
-				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'WG'), E('div', {}, [ E('div', { 'class': 'name' }, 'WireGuard'), E('div', { 'class': 'meta' }, wgPeers + ' пиров · ' + wgOnline + ' онлайн') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (wgOnline ? '' : ' warn') }), 'работает' ]) ]),
+				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'WG'), E('div', {}, [ E('div', { 'class': 'name' }, 'WireGuard'), E('div', { 'class': 'meta' }, !wgInstalled ? _('не установлен') : (wgPeers + ' пиров · ' + wgOnline + ' онлайн')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (!wgInstalled ? ' bad' : (wgOnline ? '' : ' warn')) }), !wgInstalled ? _('не установлен') : (wgOnline ? _('работает') : _('нет активных')) ]) ]),
 				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'AG'), E('div', {}, [ E('div', { 'class': 'name' }, 'AdGuardHome'), E('div', { 'class': 'meta' }, (adg.running ? 'работает' : 'остановлен') + (adg.version ? ' · ' + adg.version : '')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (adg.running ? '' : ' bad') }), adg.running ? 'работает' : 'остановлен' ]) ]),
 				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'SB'), E('div', {}, [ E('div', { 'class': 'name' }, 'sing-box'), E('div', { 'class': 'meta' }, (sb.connections || 0) + ' соединений') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (sb.singbox_running ? '' : ' bad') }), sb.singbox_running ? 'работает' : 'остановлен' ]) ])
 			]);
