@@ -1255,3 +1255,9 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 :root[data-vtm]{--fs-sidebar-w:calc(16rem*var(--fs-density-box))}
 
 .vtm-loading{display:grid;place-items:center;min-height:40vh}
+
+/* VTM mobile: the top bar already shows the same data; keep brand, actions and tabs. */
+@media(max-width:767px){
+  :root[data-vtm]:not([data-sb]) .vtm-sbstatus,
+  :root[data-vtm]:not([data-sb]) .vtm-sb-foot{display:none!important}
+}
