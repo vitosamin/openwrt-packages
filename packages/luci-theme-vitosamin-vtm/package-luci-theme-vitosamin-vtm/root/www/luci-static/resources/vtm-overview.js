@@ -203,10 +203,11 @@ return baseclass.extend({
 				wifiList.slice(0, 4).map(function(w) { return E('div', { 'class': 'vtm-wifi' }, [ E('span', { 'class': 'ssid' }, w.ifname || w.name || 'wifi') ]); })
 			]);
 
-			var portsCard = E('section', { 'class': 'vtm-card' }, [
+			var upPorts = ports.filter(function(name) { var d = devs[name]; return !!(d && d.up); });
+			var portsCard = upPorts.length ? E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Ports')), E('div', { 'class': 'vtm-sub' }, _('physical interfaces')) ]) ]),
-				E('div', { 'class': 'vtm-ports' }, ports.map(function(name) { var d = devs[name]; var up = !!(d && d.up); var speed = d && d.link && d.link.speed; return E('div', { 'class': 'vtm-port' }, [ E('div', { 'class': 'pn' }, name.toUpperCase()), E('div', { 'class': 'ps' }, up ? ([1000,10000,2500].indexOf(speed)>=0 ? (speed/1000) + ' Гбит' : (speed ? speed + ' Мбит' : 'link')) : 'no link') ]); }))
-			]);
+				E('div', { 'class': 'vtm-ports' }, upPorts.map(function(name) { var d = devs[name] || {}; var speed = d.link && d.link.speed; return E('div', { 'class': 'vtm-port' }, [ E('div', { 'class': 'pn' }, String(d.name || name).toUpperCase()), E('div', { 'class': 'ps' }, ([1000,10000,2500].indexOf(speed)>=0 ? (speed/1000) + ' Гбит' : (speed ? speed + ' Мбит' : 'link'))) ]); }))
+			]) : null;
 
 			var clientsCard = E('section', { 'class': 'vtm-card vtm-span8' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Clients')), E('div', { 'class': 'vtm-sub' }, _('active devices')) ]), E('div', { 'class': 'right' }, String(leaseList.length)) ]),
@@ -214,9 +215,9 @@ return baseclass.extend({
 			]);
 
 			var gridItems = [ wanCard, servicesCard, trafficCard, systemCard, clientsCard ];
-			if (wifiCard) { gridItems.push(wifiCard); portsCard.classList.add('vtm-span12'); }
-			else { portsCard.classList.add('vtm-span4'); }
-			gridItems.push(portsCard);
+			if (wifiCard) { gridItems.push(wifiCard); if (portsCard) { portsCard.classList.add('vtm-span12'); gridItems.push(portsCard); } }
+			else if (portsCard) { portsCard.classList.add('vtm-span4'); gridItems.push(portsCard); }
+			else { clientsCard.classList.remove('vtm-span8'); clientsCard.classList.add('vtm-span12'); }
 			gridItems.forEach(function(card) { grid.appendChild(card); });
 		});
 	}
