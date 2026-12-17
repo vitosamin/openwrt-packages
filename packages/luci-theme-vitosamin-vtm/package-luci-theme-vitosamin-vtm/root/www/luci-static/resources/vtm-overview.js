@@ -203,7 +203,7 @@ return baseclass.extend({
 
 			var clientsCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Clients')), E('div', { 'class': 'vtm-sub' }, _('active devices')) ]), E('div', { 'class': 'right' }, String(leaseList.length)) ]),
-				E('div', {}, leaseList.slice(0, 5).map(function(l) { return E('div', { 'class': 'vtm-client' }, [ E('div', {}, [ E('div', { 'class': 'n' }, l.hostname || l.ipaddr), E('div', { 'class': 'i' }, l.ipaddr) ]), E('div', { 'class': 't' }, l.hostname ? '' : 'DHCP') ]); }))
+				E('div', {}, leaseList.slice(0, 4).map(function(l) { return E('div', { 'class': 'vtm-client' }, [ E('div', {}, [ E('div', { 'class': 'n' }, l.hostname || l.ipaddr), E('div', { 'class': 'i' }, l.ipaddr) ]), E('div', { 'class': 't' }, l.hostname ? '' : 'DHCP') ]); }))
 			]);
 
 			var bottomItems = []; if (wifiCard) bottomItems.push(wifiCard); bottomItems.push(portsCard);
