@@ -1227,8 +1227,6 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 .fs-search-opt.vtm-search-action .fs-search-opt-path{color:var(--fs-faint)}
 .vtm-subico{display:inline-flex;align-items:center;width:14px;height:14px;margin-right:7px;color:var(--fs-faint);flex:0 0 auto}
 .vtm-subico svg{width:14px;height:14px;display:block}
-:root[data-vtm]{--fs-content-max:none !important}
-:root[data-vtm] .fs-content{max-width:none !important}
 :root[data-vtm] .fs-sidebar ul.nav ul a{display:flex;align-items:center;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-vtm] .fs-brand .fs-wordmark{white-space:nowrap;font-size:12px;letter-spacing:-.01em}
 /* Sidebar-only VTM blocks must not leak into the Classic/top layout */
