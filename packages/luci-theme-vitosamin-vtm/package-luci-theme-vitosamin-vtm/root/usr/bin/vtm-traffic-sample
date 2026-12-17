@@ -1,7 +1,9 @@
 #!/bin/sh
 # Vitosamin VTM dashboard collector: 24h WAN traffic, CPU and DNS.
 FILE=/var/lib/vtm/traffic.tsv
-OUT=/www/luci-static/vtm/status.json
+OUT=/var/lib/vtm/status.json
+LINK=/www/luci-static/vtm/status.json
+[ -L "$LINK" ] || { rm -f "$LINK"; ln -s "$OUT" "$LINK" 2>/dev/null; }
 mkdir -p /var/lib/vtm /www/luci-static/vtm
 while :; do
 	now=$(date +%s)
