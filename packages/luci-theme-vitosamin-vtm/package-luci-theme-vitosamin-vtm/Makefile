@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-vitosamin-vtm
-PKG_VERSION:=1.1.26
+PKG_VERSION:=1.1.27
 PKG_RELEASE:=1
 PKGARCH:=all
 PKG_LICENSE:=MIT
