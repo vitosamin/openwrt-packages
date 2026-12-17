@@ -167,16 +167,27 @@ return baseclass.extend({
 						E('div', { 'class': 'vtm-kv' }, [ E('span', {}, _('DNS')), E('b', {}, dnsList || 'auto'), E('span', {}, _('Uptime')), E('b', {}, fmtUp(i.uptime)) ])
 					]);
 				}) : [ E('div', { 'class': 'vtm-empty' }, _('No WAN data')) ]),
-				E('div', { 'class': 'vtm-foot' }, [ E('span', {}, 'mwan3 · balanced'), E('span', {}, '') ])
 			]);
 
-			var servicesCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
-				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Services')), E('div', { 'class': 'vtm-sub' }, 'WireGuard · AdGuardHome · sing-box') ]) ]),
-				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'WG'), E('div', {}, [ E('div', { 'class': 'name' }, 'WireGuard'), E('div', { 'class': 'meta' }, !wgInstalled ? _('не установлен') : (wgPeers + ' пиров · ' + wgOnline + ' онлайн')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (!wgInstalled ? ' bad' : (wgOnline ? '' : ' warn')) }), !wgInstalled ? _('не установлен') : (wgOnline ? _('работает') : _('нет активных')) ]) ]),
-				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'AG'), E('div', {}, [ E('div', { 'class': 'name' }, 'AdGuardHome'), E('div', { 'class': 'meta' }, (adg.running ? 'работает' : 'остановлен') + (adg.version ? ' · ' + adg.version : '')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (adg.running ? '' : ' bad') }), adg.running ? 'работает' : 'остановлен' ]) ]),
-				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'SB'), E('div', {}, [ E('div', { 'class': 'name' }, 'sing-box'), E('div', { 'class': 'meta' }, (sb.connections || 0) + ' соединений') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (sb.singbox_running ? '' : ' bad') }), sb.singbox_running ? 'работает' : 'остановлен' ]) ])
-			]);
-
+			var adgInstalled = !!(adg && (adg.running !== undefined || adg.version));
+			var sbInstalled = !!(sb && (sb.singbox_running !== undefined || sb.connections !== undefined));
+			var serviceRows = [], serviceNames = [];
+			if (wgInstalled) {
+				serviceNames.push('WireGuard');
+				serviceRows.push(E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'WG'), E('div', {}, [ E('div', { 'class': 'name' }, 'WireGuard'), E('div', { 'class': 'meta' }, wgPeers + ' пиров · ' + wgOnline + ' онлайн') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (wgOnline ? '' : ' warn') }), wgOnline ? 'работает' : 'нет активных' ]) ]));
+			}
+			if (adgInstalled) {
+				serviceNames.push('AdGuardHome');
+				serviceRows.push(E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'AG'), E('div', {}, [ E('div', { 'class': 'name' }, 'AdGuardHome'), E('div', { 'class': 'meta' }, (adg.running ? 'работает' : 'остановлен') + (adg.version ? ' · ' + adg.version : '')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (adg.running ? '' : ' bad') }), adg.running ? 'работает' : 'остановлен' ]) ]));
+			}
+			if (sbInstalled) {
+				serviceNames.push('sing-box');
+				serviceRows.push(E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'SB'), E('div', {}, [ E('div', { 'class': 'name' }, 'sing-box'), E('div', { 'class': 'meta' }, (sb.connections || 0) + ' соединений') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (sb.singbox_running ? '' : ' bad') }), sb.singbox_running ? 'работает' : 'остановлен' ]) ]));
+			}
+			var servicesCard = serviceRows.length ? E('section', { 'class': 'vtm-card vtm-span4' }, [
+				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Services')), E('div', { 'class': 'vtm-sub' }, serviceNames.join(' · ')) ]) ])
+			].concat(serviceRows)) : null;
+			if (!servicesCard) { wanCard.classList.remove('vtm-span8'); wanCard.classList.add('vtm-span12'); }
 			var trafficCard = E('section', { 'class': 'vtm-card vtm-span8' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Traffic · 24 hours')), E('div', { 'class': 'vtm-sub' }, _('incoming / outgoing')) ]), E('div', { 'class': 'vtm-legend', 'style': 'margin-left:auto' }, [ E('span', {}, [ E('i', { 'style': 'background:#3ddc97' }), _('Incoming') ]), E('span', {}, [ E('i', { 'style': 'background:#2bb6a3' }), _('Outgoing') ]) ]) ]),
 				E('div', { 'class': 'vtm-metrics' }, [ E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Received')), E('div', { 'class': 'value' }, fmtBytes(totals.rx)) ]), E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Sent')), E('div', { 'class': 'value' }, fmtBytes(totals.tx)) ]), E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Peak')), E('div', { 'class': 'value' }, fmtRate(totals.peak)) ]) ]),
@@ -214,7 +225,7 @@ return baseclass.extend({
 				E('div', {}, leaseList.slice(0, 4).map(function(l) { return E('div', { 'class': 'vtm-client' }, [ E('div', {}, [ E('div', { 'class': 'n' }, l.hostname || l.ipaddr), E('div', { 'class': 'i' }, l.ipaddr) ]), E('div', { 'class': 't' }, l.hostname ? '' : 'DHCP') ]); }))
 			]);
 
-			var gridItems = [ wanCard, servicesCard, trafficCard, systemCard, clientsCard ];
+			var gridItems = [ wanCard ]; if (servicesCard) gridItems.push(servicesCard); gridItems.push(trafficCard, systemCard, clientsCard);
 			if (wifiCard) { gridItems.push(wifiCard); if (portsCard) { portsCard.classList.add('vtm-span12'); gridItems.push(portsCard); } }
 			else if (portsCard) { portsCard.classList.add('vtm-span4'); gridItems.push(portsCard); }
 			else { clientsCard.classList.remove('vtm-span8'); clientsCard.classList.add('vtm-span12'); }
