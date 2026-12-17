@@ -1,0 +1,11 @@
+{
+	"admin/status/wireguard": {
+		"title": "WireGuard",
+		"order": 92,
+		"action": { "type": "view", "path": "vtm/wireguard" },
+		"depends": {
+			"acl": [ "luci-proto-wireguard" ],
+			"uci": { "network": true }
+		}
+	}
+}
