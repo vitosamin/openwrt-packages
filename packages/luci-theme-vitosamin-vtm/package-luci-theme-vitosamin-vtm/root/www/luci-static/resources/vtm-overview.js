@@ -18,8 +18,8 @@ var css = [
 	'.vtm-dash-head h1{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700}',
 	'.vtm-dash-head p{margin:5px 0 0;color:var(--fs-dim);font-size:11px}',
 	'.vtm-dash-head .meta{margin-left:auto;display:flex;gap:8px;align-items:center}',
-	'.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:start}',
-	'.vtm-card{background:var(--fs-panel,var(--fs-panel-base,#1e242c));border:1px solid var(--fs-border,var(--fs-border-base,#323b46));border-radius:12px;padding:17px 18px;min-width:0}',
+	'.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
+	'.vtm-card{background:var(--fs-panel,var(--fs-panel-base,#1e242c));border:1px solid var(--fs-border,var(--fs-border-base,#323b46));border-radius:12px;padding:17px 18px;min-width:0;height:auto}',
 	'.vtm-span8{grid-column:span 8}.vtm-span6{grid-column:span 6}.vtm-span4{grid-column:span 4}.vtm-span12{grid-column:span 12}',
 	'.vtm-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}',
 	'.vtm-title{font-size:14px;font-weight:700;letter-spacing:-.01em}',
@@ -57,7 +57,7 @@ var css = [
 	'.vtm-client{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--fs-border)}.vtm-client:last-child{border-bottom:0}.vtm-client .n{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtm-client .i{font-family:var(--fs-font-mono,ui-monospace,monospace);font-size:9px;color:var(--fs-dim);margin-top:2px}.vtm-client .t{font-size:10px;color:var(--fs-dim);text-align:right}',
 	'.vtm-empty{font-size:11px;color:var(--fs-faint);padding:10px 0}',
 	'.vtm-wifi{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--fs-border);font-size:11px}.vtm-wifi:last-child{border-bottom:0}.vtm-wifi .ssid{font-weight:600}.vtm-wifi .sub{font-size:10px;color:var(--fs-dim)}.vtm-wifi .cnt{margin-left:auto;font-family:var(--fs-font-mono,ui-monospace,monospace);font-size:11px}',
-	'@media(max-width:1000px){.vtm-span8,.vtm-span6,.vtm-span4{grid-column:span 12}.vtm-grid{grid-template-columns:1fr}.vtm-wan-grid{grid-template-columns:1fr}}'
+	'@media(max-width:1000px){.vtm-span8,.vtm-span6,.vtm-span4{grid-column:span 12}.vtm-grid{grid-template-columns:1fr}.vtm-wan-grid{grid-template-columns:1fr}.vtm-cols{grid-template-columns:1fr}.vtm-bottom{grid-template-columns:1fr}}'
 ].join('\n');
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function(c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
@@ -131,7 +131,7 @@ return baseclass.extend({
 			E('div', {}, [ E('h1', {}, _('Overview')), E('p', {}, 'BPI-R4 · OpenWrt · ' + _('updating…')) ]),
 			E('div', { 'class': 'meta' }, [ E('span', { 'class': 'vtm-tag' }, [ E('span', { 'class': 'vtm-dot' }), _('live') ]) ])
 		]);
-		var grid = E('div', { 'class': 'vtm-grid' });
+		var grid = E('div', { 'class': 'vtm-cols' });
 		root.appendChild(head); root.appendChild(grid);
 		var mo = new MutationObserver(function(){ if (!host.querySelector('.vtm-dash')) setTimeout(function(){ self.wire(); }, 100); });
 		mo.observe(host, { childList: true });
@@ -146,6 +146,7 @@ return baseclass.extend({
 			var tempVal = (temp['0'] && temp['0'][0] && temp['0'][0].sources && temp['0'][0].sources[0] && temp['0'][0].sources[0].temp) ? (temp['0'][0].sources[0].temp / 1000) : null;
 			var wgPeers = 0, wgOnline = 0; Object.keys(wg || {}).forEach(function(k){ var p=(wg[k].peers||[]); wgPeers += p.length; p.forEach(function(x){ var ts=Number(x.latest_handshake); if (ts && Date.now()/1000 - ts < 180) wgOnline++; }); });
 			var leaseList = (leases.dhcp_leases || []);
+			var wifiList = Array.isArray(wifi) ? wifi : ((wifi && wifi.devices) ? wifi.devices : []);
 			var points = parseTraffic(traffic.tsv || '').points;
 			var totals = trafficTotals(points);
 			var ports = ['lan1','lan2','lan3','sfp-lan','sfp-wan','wan'];
@@ -154,7 +155,7 @@ return baseclass.extend({
 			var loadVals = (sys.load || []).map(function(x){ return (Number(x)/65536).toFixed(2); });
 			head.querySelector('p').textContent = 'BPI-R4 · ' + (sys.uptime ? 'uptime ' + fmtUp(sys.uptime) : 'OpenWrt') + ' · ' + new Date().toLocaleTimeString('ru-RU', {hour:'2-digit',minute:'2-digit'});
 
-			var wanCard = E('section', { 'class': 'vtm-card vtm-span8' }, [
+			var wanCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Internet')), E('div', { 'class': 'vtm-sub' }, 'WAN / PPPoE') ]) ]),
 				E('div', { 'class': 'vtm-wan-grid' }, ifaces.length ? ifaces.map(function(i) {
 					var dnsList = String(dns.dns || '').trim();
@@ -167,20 +168,20 @@ return baseclass.extend({
 				E('div', { 'class': 'vtm-foot' }, [ E('span', {}, 'mwan3 · balanced'), E('span', {}, '') ])
 			]);
 
-			var servicesCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
+			var servicesCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Services')), E('div', { 'class': 'vtm-sub' }, 'WireGuard · AdGuardHome · sing-box') ]) ]),
 				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'WG'), E('div', {}, [ E('div', { 'class': 'name' }, 'WireGuard'), E('div', { 'class': 'meta' }, wgPeers + ' пиров · ' + wgOnline + ' онлайн') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (wgOnline ? '' : ' warn') }), 'работает' ]) ]),
 				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'AG'), E('div', {}, [ E('div', { 'class': 'name' }, 'AdGuardHome'), E('div', { 'class': 'meta' }, (adg.running ? 'работает' : 'остановлен') + (adg.version ? ' · ' + adg.version : '')) ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (adg.running ? '' : ' bad') }), adg.running ? 'работает' : 'остановлен' ]) ]),
 				E('div', { 'class': 'vtm-svc' }, [ E('div', { 'class': 'ico' }, 'SB'), E('div', {}, [ E('div', { 'class': 'name' }, 'sing-box'), E('div', { 'class': 'meta' }, (sb.connections || 0) + ' соединений') ]), E('div', { 'class': 'state' }, [ E('span', { 'class': 'vtm-dot' + (sb.singbox_running ? '' : ' bad') }), sb.singbox_running ? 'работает' : 'остановлен' ]) ])
 			]);
 
-			var trafficCard = E('section', { 'class': 'vtm-card vtm-span8' }, [
+			var trafficCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Traffic · 24 hours')), E('div', { 'class': 'vtm-sub' }, _('incoming / outgoing')) ]), E('div', { 'class': 'vtm-legend', 'style': 'margin-left:auto' }, [ E('span', {}, [ E('i', { 'style': 'background:#3ddc97' }), _('Incoming') ]), E('span', {}, [ E('i', { 'style': 'background:#2bb6a3' }), _('Outgoing') ]) ]) ]),
 				E('div', { 'class': 'vtm-metrics' }, [ E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Received')), E('div', { 'class': 'value' }, fmtBytes(totals.rx)) ]), E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Sent')), E('div', { 'class': 'value' }, fmtBytes(totals.tx)) ]), E('div', { 'class': 'vtm-metric' }, [ E('div', { 'class': 'label' }, _('Peak')), E('div', { 'class': 'value' }, fmtRate(totals.peak)) ]) ]),
 				(function(){ var c = E('div', {}); c.innerHTML = trafficSvg(points); return c; })()
 			]);
 
-			var systemCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
+			var systemCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('System')), E('div', { 'class': 'vtm-sub' }, 'CPU · RAM · ' + _('Temperature')) ]) ]),
 				E('div', { 'class': 'vtm-meter-row' }, [ E('span', {}, 'CPU'), E('div', { 'class': 'vtm-meter' }, [ E('i', { 'style': 'width:' + Math.min(100, cpuVal) + '%' }) ]), E('b', {}, cpuVal + '%') ]),
 				E('div', { 'class': 'vtm-meter-row' }, [ E('span', {}, 'RAM'), E('div', { 'class': 'vtm-meter' }, [ E('i', { 'style': 'width:' + memPct + '%' }) ]), E('b', {}, memPct + '%') ]),
@@ -189,22 +190,27 @@ return baseclass.extend({
 				E('div', { 'class': 'vtm-line' }, [ E('span', {}, 'Uptime'), E('b', {}, fmtUp(sys.uptime)) ])
 			]);
 
-			var wifiCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
+			var wifiCard = null;
+			if (wifiList.length) wifiCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, 'Wi-Fi'), E('div', { 'class': 'vtm-sub' }, _('wireless networks')) ]) ]),
-				(function(){ var wl = (Array.isArray(wifi) ? wifi : (wifi && wifi.devices ? wifi.devices : [])); if (!wl.length) return E('div', { 'class': 'vtm-empty' }, 'Wi-Fi не настроен'); return E('div', { 'class': 'vtm-wifi' }, [ E('span', { 'class': 'ssid' }, wl[0].ifname || 'wifi') ]); })()
+				wifiList.slice(0, 4).map(function(w) { return E('div', { 'class': 'vtm-wifi' }, [ E('span', { 'class': 'ssid' }, w.ifname || w.name || 'wifi') ]); })
 			]);
 
-			var portsCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
+			var portsCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Ports')), E('div', { 'class': 'vtm-sub' }, _('physical interfaces')) ]) ]),
 				E('div', { 'class': 'vtm-ports' }, ports.map(function(name) { var d = devs[name]; var up = !!(d && d.up); var speed = d && d.link && d.link.speed; return E('div', { 'class': 'vtm-port' }, [ E('div', { 'class': 'pn' }, name.toUpperCase()), E('div', { 'class': 'ps' }, up ? ([1000,10000,2500].indexOf(speed)>=0 ? (speed/1000) + ' Гбит' : (speed ? speed + ' Мбит' : 'link')) : 'no link') ]); }))
 			]);
 
-			var clientsCard = E('section', { 'class': 'vtm-card vtm-span4' }, [
+			var clientsCard = E('section', { 'class': 'vtm-card' }, [
 				E('div', { 'class': 'vtm-h' }, [ E('div', {}, [ E('div', { 'class': 'vtm-title' }, _('Clients')), E('div', { 'class': 'vtm-sub' }, _('active devices')) ]), E('div', { 'class': 'right' }, String(leaseList.length)) ]),
 				E('div', {}, leaseList.slice(0, 5).map(function(l) { return E('div', { 'class': 'vtm-client' }, [ E('div', {}, [ E('div', { 'class': 'n' }, l.hostname || l.ipaddr), E('div', { 'class': 'i' }, l.ipaddr) ]), E('div', { 'class': 't' }, l.hostname ? '' : 'DHCP') ]); }))
 			]);
 
-			grid.appendChild(wanCard); grid.appendChild(servicesCard); grid.appendChild(trafficCard); grid.appendChild(systemCard); grid.appendChild(wifiCard); grid.appendChild(portsCard); grid.appendChild(clientsCard);
+			var bottomItems = []; if (wifiCard) bottomItems.push(wifiCard); bottomItems.push(portsCard);
+			var bottom = E('div', { 'class': 'vtm-bottom' + (wifiCard ? '' : ' vtm-bottom-single') }, bottomItems);
+			var left = E('div', { 'class': 'vtm-col' }, [ wanCard, trafficCard, bottom ]);
+			var right = E('div', { 'class': 'vtm-col' }, [ servicesCard, systemCard, clientsCard ]);
+			grid.appendChild(left); grid.appendChild(right);
 		});
 	}
 });

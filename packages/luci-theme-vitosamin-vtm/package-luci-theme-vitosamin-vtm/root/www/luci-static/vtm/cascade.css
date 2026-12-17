@@ -1229,5 +1229,5 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 .vtm-subico svg{width:14px;height:14px;display:block}
 :root[data-vtm]{--fs-content-max:none !important}
 :root[data-vtm] .fs-content{max-width:none !important}
-:root[data-vtm] .fs-sidebar ul.nav ul a{display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-vtm] .fs-sidebar ul.nav ul a{display:flex;align-items:center;width:100%;box-sizing:border-box;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-vtm] .fs-brand .fs-wordmark{white-space:nowrap;font-size:12px;letter-spacing:-.01em}

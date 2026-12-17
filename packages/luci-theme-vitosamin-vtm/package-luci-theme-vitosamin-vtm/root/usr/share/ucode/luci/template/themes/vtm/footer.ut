@@ -74,8 +74,8 @@
 			function dec(){
 				document.querySelectorAll('#topmenu li ul a').forEach(function(a){
 					if(a.querySelector('.vtm-subico'))return;
-					var ic=icon(a.textContent); if(!ic)return; var s=document.createElement('span');s.className='vtm-subico';s.setAttribute('aria-hidden','true');
-					s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+icon(a.textContent)+'</svg>';
+					var ic=icon(a.textContent); var s=document.createElement('span');s.className='vtm-subico';s.setAttribute('aria-hidden','true');
+					if(ic)s.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">'+ic+'</svg>';
 					a.insertBefore(s,a.firstChild);
 				});
 			}
