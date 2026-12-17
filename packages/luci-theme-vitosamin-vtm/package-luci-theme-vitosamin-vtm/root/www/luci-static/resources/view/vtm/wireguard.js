@@ -8,18 +8,18 @@
 var callGetWgInstances = rpc.declare({ object: 'luci.wireguard', method: 'getWgInstances' });
 
 var css = [
-	'.vtm-wg{display:flex;flex-direction:column;gap:14px}',
-	'.vtm-wg-top{display:flex;align-items:center;gap:12px}',
+	'.vtm-wg{display:flex;flex-direction:column;gap:16px}',
+	'.vtm-wg-top{display:flex;align-items:center;gap:12px;padding:4px 0 2px}',
 	'.vtm-wg-top h2{margin:0}',
 	'.vtm-wg-top .vtm-wg-refresh{margin-left:auto}',
 	'.vtm-wg-btn{font:inherit;font-size:10px;padding:4px 9px;border:1px solid var(--fs-border);border-radius:6px;background:var(--fs-panel2);color:var(--fs-text);cursor:pointer}',
 	'.vtm-wg-btn:hover{border-color:var(--fs-accent);color:var(--fs-accent)}',
-	'.vtm-wg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}',
-	'.vtm-wg-stat{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:10px;padding:10px 12px;min-width:0}',
+	'.vtm-wg-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}',
+	'.vtm-wg-stat{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:12px;padding:12px 14px;min-width:0}',
 	'.vtm-wg-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--fs-faint)}',
 	'.vtm-wg-stat-value{font-size:19px;font-weight:650;line-height:1.2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}',
-	'.vtm-wg-card{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:12px;padding:13px 14px;min-width:0}',
-	'.vtm-wg-insthead{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;flex-wrap:wrap}',
+	'.vtm-wg-card{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:12px;padding:16px;min-width:0}',
+	'.vtm-wg-insthead{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--fs-border);flex-wrap:wrap}',
 	'.vtm-wg-insttitle{display:flex;align-items:center;gap:8px;min-width:0}',
 	'.vtm-wg-insttitle h3{margin:0;font-size:17px}',
 	'.vtm-wg-meta{font-size:10px;color:var(--fs-dim);white-space:nowrap}',
@@ -29,7 +29,7 @@ var css = [
 	'.vtm-wg-tablewrap{overflow-x:auto}',
 	'.vtm-wg table{width:100%;border-collapse:collapse;font-size:12px}',
 	'.vtm-wg th{text-align:left;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--fs-faint);font-weight:600;padding:7px 8px;border-bottom:1px solid var(--fs-border)}',
-	'.vtm-wg td{padding:9px 8px;border-bottom:1px solid var(--fs-border);vertical-align:middle}',
+	'.vtm-wg td{padding:11px 8px;border-bottom:1px solid var(--fs-border);vertical-align:middle}',
 	'.vtm-wg tr:last-child td{border-bottom:0}',
 	'.vtm-wg-peer{display:flex;flex-direction:column;gap:3px;cursor:pointer}',
 	'.vtm-wg-peer-name{font-weight:600;color:var(--fs-text)}',
@@ -208,16 +208,15 @@ function renderAll(ifaces) {
 return view.extend({
 	render: function() {
 		var refreshBtn = E('button', { 'class': 'vtm-wg-btn vtm-wg-refresh', 'type': 'button' }, _('Refresh'));
+		var host = E('div', { 'class': 'vtm-wg-body' }, [ E('div', { 'class': 'vtm-wg-loading' }, _('Loading data…')) ]);
 		var root = E('div', { 'class': 'vtm-wg' }, [
 			E('style', {}, css),
 			E('div', { 'class': 'vtm-wg-top' }, [
 				E('h2', {}, _('WireGuard Status')),
 				refreshBtn
 			]),
-			E('div', { 'class': 'vtm-wg-loading' }, _('Loading data…'))
+			host
 		]);
-		var host = E('div', { 'class': 'vtm-wg-body' }, [ root.lastChild ]);
-		root.replaceChild(host, root.lastChild);
 		var refresh = function() {
 			return callGetWgInstances().then(function(ifaces) { dom.content(host, renderAll(ifaces)); }).catch(function(e) { console.error('vtm wireguard: ' + e); });
 		};

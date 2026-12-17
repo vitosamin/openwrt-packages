@@ -18,7 +18,7 @@ var css = [
 	'.vtm-dash-head h1{font-size:24px;letter-spacing:-.03em;margin:0;font-weight:700}',
 	'.vtm-dash-head p{margin:5px 0 0;color:var(--fs-dim);font-size:11px}',
 	'.vtm-dash-head .meta{margin-left:auto;display:flex;gap:8px;align-items:center}',
-	'.vtm-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:15px}.vtm-stat{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:10px;padding:10px 12px;min-width:0}.vtm-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--fs-faint)}.vtm-stat-value{font-size:19px;line-height:1.2;font-weight:650;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.vtm-stat-sub{font-size:9px;color:var(--fs-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtm-stock{margin-top:18px;display:grid;gap:12px}.vtm-stock .cbi-section{min-width:0}.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
+	'.vtm-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:15px}.vtm-stat{background:var(--fs-panel);border:1px solid var(--fs-border);border-radius:10px;padding:10px 12px;min-width:0}.vtm-stat-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--fs-faint)}.vtm-stat-value{font-size:19px;line-height:1.2;font-weight:650;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}.vtm-stat-sub{font-size:9px;color:var(--fs-dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vtm-stock{margin-top:18px;display:grid;gap:12px}.vtm-stock .cbi-section{min-width:0}.vtm-duid{display:inline-block;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}.vtm-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px;align-items:stretch}.vtm-cols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:15px;align-items:start}.vtm-col{display:flex;flex-direction:column;gap:15px;min-width:0}.vtm-bottom{display:grid;grid-template-columns:1fr 1fr;gap:15px}.vtm-bottom-single{grid-template-columns:1fr}',
 	'.vtm-card{background:var(--fs-panel,var(--fs-panel-base,#1e242c));border:1px solid var(--fs-border,var(--fs-border-base,#323b46));border-radius:12px;padding:17px 18px;min-width:0;height:100%}',
 	'.vtm-span8{grid-column:span 8}.vtm-span6{grid-column:span 6}.vtm-span4{grid-column:span 4}.vtm-span12{grid-column:span 12}',
 	'.vtm-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}',
@@ -110,6 +110,28 @@ function trafficSvg(points) {
 		'<circle cx="' + down.last.x.toFixed(1) + '" cy="' + down.last.y.toFixed(1) + '" r="2.4" fill="' + down.color + '" class="vtm-hist-dot"/>' +
 		'<circle cx="' + up.last.x.toFixed(1) + '" cy="' + up.last.y.toFixed(1) + '" r="2.2" fill="' + up.color + '" class="vtm-hist-dot"/>' + labels + '</svg>';
 }
+
+function compactDuid(root) {
+	if (!root) return;
+	root.querySelectorAll('table').forEach(function(table) {
+		var headers = table.querySelectorAll('thead th, tr:first-child th');
+		var index = -1;
+		for (var i = 0; i < headers.length; i++) {
+			if (String(headers[i].textContent || '').trim().toLowerCase() === 'duid') { index = i; break; }
+		}
+		if (index < 0) return;
+		table.querySelectorAll('tbody tr').forEach(function(tr) {
+			var cell = tr.children[index];
+			if (!cell) return;
+			var text = String(cell.textContent || '').trim();
+			if (!text || text === '-') return;
+			cell.setAttribute('title', text);
+			cell.textContent = '';
+			cell.appendChild(E('span', { 'class': 'vtm-duid' }, text));
+		});
+	});
+}
+
 function statCard(label, value, sub) { return E('div', { 'class': 'vtm-stat' }, [ E('div', { 'class': 'vtm-stat-label' }, label), E('div', { 'class': 'vtm-stat-value' }, value), E('div', { 'class': 'vtm-stat-sub' }, sub) ]); }
 function trafficTotals(points) {
 	var rx = 0, tx = 0, peak = 0;
@@ -270,7 +292,7 @@ return baseclass.extend({
 					Promise.resolve(loaded).then(function(data) {
 						var content = (typeof inc.render === 'function') ? inc.render(data) : (inc.content || null);
 						return Promise.resolve(content);
-					}).then(function(content) { if (content) host.appendChild(content); }).catch(function(e) { console.error('vtm: include ' + safeNames[idx] + ' failed', e); });
+					}).then(function(content) { if (content) { host.appendChild(content); compactDuid(host); } }).catch(function(e) { console.error('vtm: include ' + safeNames[idx] + ' failed', e); });
 				});
 			}).catch(function(e) { console.error('vtm: detail includes failed', e); });
 		});
