@@ -1248,3 +1248,8 @@ body[data-page="admin-status-overview"] #maincontent .fs-ovl-sys{grid-row:auto!i
 @media(max-width:1100px){:root[data-vtm] .sb-grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}}
 /* VTM Overview is custom-rendered; never paint the stock LuCI view behind it */
 :root[data-vtm] body[data-page="admin-status-overview"] #view > *:not(.vtm-dash){display:none !important}
+/* VTM sidebar: all major blocks share the menu width */
+:root[data-vtm] .vtm-sbstatus{margin-inline:0;width:100%;box-sizing:border-box}
+:root[data-vtm] #indicators{padding-inline:0}
+:root[data-vtm] #indicators > [data-indicator]{width:100%;box-sizing:border-box}
+:root[data-vtm] .vtm-sb-foot{margin-inline:0}

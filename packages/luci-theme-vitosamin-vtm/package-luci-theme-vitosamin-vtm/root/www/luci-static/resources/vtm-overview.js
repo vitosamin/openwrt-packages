@@ -99,7 +99,7 @@ function trafficSvg(points) {
 	var down = series(points.map(function(p) { return p.rx; }), '#3ddc97');
 	var up = series(points.map(function(p) { return p.tx; }), '#2bb6a3');
 	var labels = '';
-	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['24ч','6ч','12ч','18ч','сейчас'][i] + '</text>'; }
+	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="system-ui,sans-serif" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['−24 ч','−18 ч','−12 ч','−6 ч','сейчас'][i] + '</text>'; }
 	return '<svg class="vtm-chart" viewBox="0 0 760 150" preserveAspectRatio="none" role="img" aria-label="Трафик за 24 часа">' +
 		'<defs><linearGradient id="' + down.gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + down.color + '" stop-opacity=".16"/><stop offset="1" stop-color="' + down.color + '" stop-opacity="0"/></linearGradient>' +
 		'<linearGradient id="' + up.gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + up.color + '" stop-opacity=".12"/><stop offset="1" stop-color="' + up.color + '" stop-opacity="0"/></linearGradient></defs>' +
@@ -133,7 +133,7 @@ return baseclass.extend({
 		]);
 		var grid = E('div', { 'class': 'vtm-cols' });
 		root.appendChild(head); root.appendChild(grid);
-		var mo = new MutationObserver(function(){ if (!host.querySelector('.vtm-dash')) setTimeout(function(){ self.wire(); }, 100); });
+		var mo = new MutationObserver(function(){ if (!host.querySelector('.vtm-dash')) self.wire(); });
 		mo.observe(host, { childList: true });
 
 		Promise.all([

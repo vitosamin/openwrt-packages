@@ -137,7 +137,7 @@ function seriesSvg(q, b) {
 	}
 	var qs = series(q, '#3ddc97'), bs = series(b, '#f17575');
 	var labels = '';
-	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="monospace" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['24ч','6ч','12ч','18ч','сейчас'][i] + '</text>'; }
+	for (var i = 0; i <= 4; i++) { var lx = 6 + (w - 12) * i / 4; labels += '<text x="' + lx.toFixed(1) + '" y="146" fill="#697481" font-size="9" font-family="system-ui,sans-serif" text-anchor="' + (i === 0 ? 'start' : i === 4 ? 'end' : 'middle') + '">' + ['−24 ч','−18 ч','−12 ч','−6 ч','сейчас'][i] + '</text>'; }
 	return '<svg class="ah-chart" viewBox="0 0 760 150" preserveAspectRatio="none" role="img" aria-label="' + _('Queries and blocked requests over time') + '">' +
 		'<defs><linearGradient id="' + qs.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + qs.color + '" stop-opacity=".16"/><stop offset="1" stop-color="' + qs.color + '" stop-opacity="0"/></linearGradient>' +
 		'<linearGradient id="' + bs.id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + bs.color + '" stop-opacity=".10"/><stop offset="1" stop-color="' + bs.color + '" stop-opacity="0"/></linearGradient></defs>' +

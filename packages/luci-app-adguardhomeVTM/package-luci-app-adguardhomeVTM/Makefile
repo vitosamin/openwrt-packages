@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-adguardhomeVTM
 PKG_VERSION:=1.0.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 PKGARCH:=all
 PKG_LICENSE:=MIT
 PKG_MAINTAINER:=vitosamintm
