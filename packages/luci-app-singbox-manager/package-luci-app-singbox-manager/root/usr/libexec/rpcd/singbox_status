@@ -67,7 +67,7 @@ status() {
 	rm -f /tmp/sb-proxies.json /tmp/sb-connections.json
 
 	json_init
-	json_add_boolean "supported" "$( [ "$release" = "25.12.6" ] && echo 1 || echo 0 )"
+	json_add_boolean "supported" "$( case "$release" in 25.12|25.12.*) echo 1;; *) echo 0;; esac )"
 	json_add_string "release" "$release"
 	json_add_boolean "singbox_running" "$sb_running"
 	json_add_boolean "panel_running" "$panel_running"

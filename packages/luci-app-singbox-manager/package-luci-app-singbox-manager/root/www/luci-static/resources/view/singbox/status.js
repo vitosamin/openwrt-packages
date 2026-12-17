@@ -230,7 +230,7 @@ return view.extend({
 			if (warning) {
 				warning.hidden = !!d.supported;
 				if (!d.supported)
-					warning.textContent = _('This page is built for OpenWrt 25.12.6; current release: ') + (d.release || '?');
+					warning.textContent = _('This page is built for OpenWrt 25.12.x; current release: ') + (d.release || '?');
 			}
 
 			if (panel.counts)
