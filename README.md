@@ -6,7 +6,7 @@
 | Пакет | Версия | Назначение |
 |---|---|---|
 | `luci-theme-keenetic` | 1.1.12 | Тема Keenetic (боковое меню) + Classic (верхнее меню) |
-| `luci-theme-vitosamin-vtm` | 1.1.25 | Новая тема Vitosamin VTM (требует Keenetic; старый Keenetic остаётся) |
+| `luci-theme-vitosamin-vtm` | 1.1.26 | Новая тема Vitosamin VTM (требует Keenetic; старый Keenetic остаётся) |
 | `luci-app-temp-status` | 0.8.1-r3 | Компактный виджет температуры в Overview, RU/EN |
 | `luci-app-singbox-manager` | 1.1.9 | Страница Singbox VTM в LuCI |
 | `luci-app-adguardhomeVTM` | 1.0.0-r6 | Управление AdGuardHome в LuCI + вкладки и графики |
@@ -56,6 +56,28 @@ uci commit luci
 ```
 
 ## Обновление пакетов
+
+## Автообновление темы и LuCI-пакетов
+
+С версии темы **1.1.26** в ней работает сервис `vtm-update`: раз в 6 часов он
+проверяет последний релиз `openwrt-packages`, сравнивает версии через `apk` и
+ставит только более новые APK установленных пакетов: темы Vitosamin VTM,
+AdGuardHome VTM, temp-status и Fan Control. SHA256 проверяется по `SHA256SUMS`
+релиза. Тема Keenetic и `singbox-manager` не обновляются этим сервисом:
+Keenetic остаётся отдельной темой, панель обновляется своей кнопкой.
+
+Первый раз автообновление нужно получить установкой темы 1.1.26+ (APK или
+`install.sh`), далее обновления идут сами. Управление:
+
+```sh
+uci set vtm_update.settings.enabled='0'   # выключить
+uci commit vtm_update
+/etc/init.d/vtm-update restart
+```
+
+Интервал по умолчанию — 21600 секунд (6 часов); изменить:
+`uci set vtm_update.settings.interval='43200'`.
+
 
 - **Из LuCI:** **Services → Singbox VTM → VTM packages → Install all**. Кнопка
   берёт последний релиз и ставит тему, температуру и LuCI-страницу Singbox VTM;

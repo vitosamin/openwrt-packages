@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run the updater immediately at boot, then every configured interval.
+interval="${1:-21600}"
+case "$interval" in ''|*[!0-9]*) interval=21600 ;; esac
+[ "$interval" -ge 300 ] || interval=300
+while :; do
+    if /usr/sbin/vtm-packages-update; then
+        sleep "$interval"
+    else
+        sleep 900
+    fi
+done

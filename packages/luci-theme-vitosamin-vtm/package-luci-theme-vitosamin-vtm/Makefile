@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-vitosamin-vtm
-PKG_VERSION:=1.1.25
+PKG_VERSION:=1.1.26
 PKG_RELEASE:=1
 PKGARCH:=all
 PKG_LICENSE:=MIT
@@ -14,7 +14,7 @@ define Package/luci-theme-vitosamin-vtm
   CATEGORY:=LuCI
   SUBMENU:=Themes
   TITLE:=Vitosamin VTM theme by vitosamintm
-  DEPENDS:=+luci-base +luci-theme-keenetic +jq
+  DEPENDS:=+luci-base +luci-theme-keenetic +jq +curl
   PKGARCH:=all
 endef
 
@@ -40,6 +40,7 @@ ln -s /var/lib/vtm/status.json /www/luci-static/vtm/status.json
 [ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd restart >/dev/null 2>&1 || true
 [ -x /etc/init.d/uhttpd ] && /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
 [ -x /etc/init.d/vtm-traffic ] && { /etc/init.d/vtm-traffic enable >/dev/null 2>&1 || true; /etc/init.d/vtm-traffic restart >/dev/null 2>&1 || true; }
+[ -x /etc/init.d/vtm-update ] && { /etc/init.d/vtm-update enable >/dev/null 2>&1 || true; /etc/init.d/vtm-update running >/dev/null 2>&1 || /etc/init.d/vtm-update start >/dev/null 2>&1 || true; }
 exit 0
 endef
 

@@ -1,0 +1,60 @@
+#!/bin/sh
+# VTM auto-update: install newer theme/ADG/LuCI APKs from openwrt-packages.
+# Keenetic theme and sing-box manager are intentionally not touched.
+set -u
+
+exec 9>/tmp/vtm-update.lock
+flock -n 9 || exit 0
+
+TMP="$(mktemp -d /tmp/vtm-update.XXXXXX)" || exit 1
+trap 'rm -rf "$TMP"' EXIT
+
+API="https://api.github.com/repos/vitosamin/openwrt-packages/releases/latest"
+UA="VTM-auto-update/1"
+PKGS="luci-theme-vitosamin-vtm luci-app-adguardhomeVTM luci-app-temp-status luci-app-br4fan"
+changed=0
+
+curl -fsSL --connect-timeout 10 --max-time 30 -H "User-Agent: $UA" "$API" -o "$TMP/release.json" || exit 1
+JQ="$(command -v jq || true)"
+[ -n "$JQ" ] || exit 1
+
+shaurl=$(jq -r '.assets[]? | select(.name=="SHA256SUMS") | .browser_download_url' "$TMP/release.json" | head -1)
+[ -n "$shaurl" ] || exit 1
+curl -fsSL --connect-timeout 10 --max-time 30 -H "User-Agent: $UA" "$shaurl" -o "$TMP/SHA256SUMS" || exit 1
+
+for pkg in $PKGS; do
+    # Only update packages which are already installed.
+    installed=$(awk -v p="$pkg" '$0=="P:"p {f=1; next} f && /^V:/ {sub(/^V:/,""); print; exit}' /lib/apk/db/installed 2>/dev/null)
+    [ -n "$installed" ] || continue
+
+    name=$(jq -r --arg p "$pkg" '.assets[]? | select(.name | startswith($p + "-")) | select(.name | endswith(".apk")) | .name' "$TMP/release.json" | head -1)
+    [ -n "$name" ] || continue
+    url=$(jq -r --arg n "$name" '.assets[]? | select(.name==$n) | .browser_download_url' "$TMP/release.json" | head -1)
+    [ -n "$url" ] || continue
+    newver="${name#${pkg}-}"
+    newver="${newver%.apk}"
+
+    cmp=$(apk version -t "$installed" "$newver" 2>/dev/null || true)
+    [ "$cmp" = "<" ] || continue
+
+    sha=$(awk -v n="dist/$name" '$2==n {print $1}' "$TMP/SHA256SUMS" | head -1)
+    [ -n "$sha" ] || { logger -t vtm-update "no checksum for $name"; continue; }
+
+    file="$TMP/$name"
+    curl -fsSL --connect-timeout 10 --max-time 60 -H "User-Agent: $UA" "$url" -o "$file" || { logger -t vtm-update "download failed: $name"; continue; }
+    echo "$sha  $file" | sha256sum -c - >/dev/null 2>&1 || { logger -t vtm-update "checksum mismatch: $name"; continue; }
+
+    if apk add --allow-untrusted "$file" >/dev/null 2>&1; then
+        logger -t vtm-update "updated $pkg $installed -> $newver"
+        changed=1
+    else
+        logger -t vtm-update "install failed: $pkg $newver"
+    fi
+done
+
+if [ "$changed" = 1 ]; then
+    rm -f /tmp/luci-indexcache* /tmp/luci-modulecache/* 2>/dev/null || true
+    [ -x /etc/init.d/rpcd ] && /etc/init.d/rpcd restart >/dev/null 2>&1 || true
+    [ -x /etc/init.d/uhttpd ] && /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
+fi
+exit 0

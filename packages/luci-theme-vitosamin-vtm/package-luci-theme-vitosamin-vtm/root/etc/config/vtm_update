@@ -1,0 +1,3 @@
+config vtm_update 'settings'
+	option enabled '1'
+	option interval '21600'

@@ -1,0 +1,5 @@
+#!/bin/sh
+[ -f /etc/config/vtm_update ] || exit 0
+/etc/init.d/vtm-update enable 2>/dev/null || true
+/etc/init.d/vtm-update start 2>/dev/null || true
+exit 0
