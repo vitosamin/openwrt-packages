@@ -120,9 +120,9 @@ function compactDuid(root) {
 			if (String(headers[i].textContent || '').trim().toLowerCase() === 'duid') { index = i; break; }
 		}
 		if (index < 0) return;
-		table.querySelectorAll('tbody tr').forEach(function(tr) {
+		table.querySelectorAll('tr').forEach(function(tr) {
 			var cell = tr.children[index];
-			if (!cell) return;
+			if (!cell || cell.tagName !== 'TD') return;
 			var text = String(cell.textContent || '').trim();
 			if (!text || text === '-') return;
 			cell.setAttribute('title', text);
